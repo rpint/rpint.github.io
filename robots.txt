@@ -1,0 +1,89 @@
+# 注意：robots.txt 按最具体的 User-agent 分组生效，
+# 因此每个显式放行的分组里都需要单独列出统一的 Disallow 路径：
+# - /pagefind/：Pagefind 静态搜索索引分片，避免浪费搜索引擎与 AI 爬虫抓取配额；
+# - /gallery/：相册页当前为占位示例图，暂作屏蔽（待后续上传真实照片后可移除该行放开收录）；
+# - /music/：音乐页歌词为外部 .lrc 异步加载、静态文字密度较低且偏离核心技术主题，暂作屏蔽。
+
+# ---- 搜索引擎爬虫：显式放行 ----
+User-agent: Googlebot
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+# ---- AI 联网检索 / 搜索引用爬虫：显式放行 ----
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+# Google Gemini / 字节豆包等联网检索与引用：放行（已从离线训练拦截名单移出）
+User-agent: Google-Extended
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+User-agent: Bytespider
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+# ---- 离线模型训练爬虫：保留拦截，禁止抓取正文 ----
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+# ---- 可以对SEO/GEO友好，但不能对百度友好 ----
+User-agent: Baiduspider
+Disallow: /
+Disallow: /pagefind/
+
+# ---- 兜底规则：其余爬虫默认放行，但同样屏蔽索引分片及暂不收录栏目 ----
+User-agent: *
+Allow: /
+Disallow: /pagefind/
+Disallow: /gallery/
+Disallow: /music/
+
+Sitemap: https://www.tangruiping.com/sitemap-index.xml
+# LLMs 导航索引（llmstxt.org）
+# https://www.tangruiping.com/llms.txt
+LLMs-Txt: https://www.tangruiping.com/llms.txt

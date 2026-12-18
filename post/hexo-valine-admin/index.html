@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><!-- 避免本地预览时外链图床被 Referer 防盗链拦截 --><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.5.1"><meta name="description" content="总结为 Hexo 博客 Valine 评论开启邮件通知提醒时的实际踩坑经验：邮箱 SMTP 选择、LeanCloud 欠费原因、自定义邮件服务及存储归档恢复方法。"><meta name="keywords" content="HEXO,网站,技术"><meta name="robots" content="index, follow"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://www.tangruiping.com/post/hexo-valine-admin/"><meta property="og:type" content="article"><meta property="og:site_name" content="唐瑞平"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="为Hexo博客Valine评论启用邮件通知提醒 - 唐瑞平"><meta property="og:description" content="总结为 Hexo 博客 Valine 评论开启邮件通知提醒时的实际踩坑经验：邮箱 SMTP 选择、LeanCloud 欠费原因、自定义邮件服务及存储归档恢复方法。"><meta property="og:url" content="https://www.tangruiping.com/post/hexo-valine-admin/"><meta property="og:image" content="https://static-1252739229.file.myqcloud.com/trpic/valine.webp"><meta property="og:image:alt" content="为Hexo博客Valine评论启用邮件通知提醒 - 唐瑞平"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="为Hexo博客Valine评论启用邮件通知提醒 - 唐瑞平"><meta name="twitter:description" content="总结为 Hexo 博客 Valine 评论开启邮件通知提醒时的实际踩坑经验：邮箱 SMTP 选择、LeanCloud 欠费原因、自定义邮件服务及存储归档恢复方法。"><meta name="twitter:image" content="https://static-1252739229.file.myqcloud.com/trpic/valine.webp"><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml"><link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt"><title>为Hexo博客Valine评论启用邮件通知提醒 - 唐瑞平</title><!-- 页面级结构化数据、Markdown 发现标签等注入点 --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.tangruiping.com/#person","name":"唐瑞平","alternateName":"瑞平","url":"https://www.tangruiping.com/about/","jobTitle":"独立技术博客作者 / 云计算与 Web 工程实践者","description":"专注云计算架构、Cloudflare、Astro / Hexo 静态建站、Serverless 与自动化运维的一线技术记录。","sameAs":["https://github.com/rpint"]},{"@type":"BlogPosting","@id":"https://www.tangruiping.com/post/hexo-valine-admin/#article","url":"https://www.tangruiping.com/post/hexo-valine-admin/","headline":"为Hexo博客Valine评论启用邮件通知提醒","description":"总结为 Hexo 博客 Valine 评论开启邮件通知提醒时的实际踩坑经验：邮箱 SMTP 选择、LeanCloud 欠费原因、自定义邮件服务及存储归档恢复方法。","abstract":"本文记录为 Hexo 博客的 Valine 评论系统接入 Valine-Admin 邮件通知的踩坑过程：对比 QQ、Gmail、Yandex、阿里云等邮箱 SMTP 的可用性，并梳理 LeanCloud 国际版、云引擎部署与定时唤醒任务的配置要点。","datePublished":"2020-09-09T00:00:00.000Z","dateModified":"2021-04-10T00:00:00.000Z","author":{"@id":"https://www.tangruiping.com/#person"},"publisher":{"@id":"https://www.tangruiping.com/#person"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.tangruiping.com/post/hexo-valine-admin/"},"articleSection":"技术","wordCount":3212,"timeRequired":"PT12M","image":["https://static-1252739229.file.myqcloud.com/trpic/valine.webp"],"keywords":"HEXO, 网站, 技术","inLanguage":"zh-CN"},{"@type":"BreadcrumbList","@id":"https://www.tangruiping.com/post/hexo-valine-admin/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://www.tangruiping.com/"},{"@type":"ListItem","position":2,"name":"技术","item":"https://www.tangruiping.com/categories/%E6%8A%80%E6%9C%AF/"},{"@type":"ListItem","position":3,"name":"为Hexo博客Valine评论启用邮件通知提醒","item":"https://www.tangruiping.com/post/hexo-valine-admin/"}]}]}</script><link rel="alternate" type="text/markdown" href="https://www.tangruiping.com/post/hexo-valine-admin.md"><!--
+      主题初始化必须放在首屏渲染前执行，否则会先闪一下浅色。
+      优先级：localStorage 手动选择 > 系统 prefers-color-scheme。
+    --><script>
+      (function () {
+        var saved = null;
+        var savedAtmo = null;
+        try {
+          saved = localStorage.getItem('theme');
+          savedAtmo = localStorage.getItem('blog-atmosphere');
+        } catch (e) {
+          /* 隐私模式等场景下 localStorage 不可用，按系统偏好渲染 */
+        }
+        var validAtmos = { predawn: 1, sunrise: 1, day: 1, dusk: 1, sunset: 1, night: 1 };
+        var darkAtmos = { predawn: 1, sunset: 1, night: 1 };
+        var atmo = savedAtmo && validAtmos[savedAtmo] ? savedAtmo : null;
+        var theme = atmo
+          ? (darkAtmos[atmo] ? 'dark' : 'light')
+          : (saved === 'dark' || saved === 'light'
+              ? saved
+              : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        if (!atmo) atmo = theme === 'dark' ? 'night' : 'dusk';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.atmosphere = atmo;
+      })();
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.CiQ9IXwA.css"><style>.toc-link[data-astro-cid-7k3pnqyz].is-active{border-left-color:var(--accent);color:var(--accent-text);font-weight:600}
+</style></head><body class="min-h-screen bg-[var(--page-bg)] text-[var(--text-main)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-main)]"><!-- 顶部吸顶玻璃导航：含首页、归档、分类、标签、相册、音乐、关于 --><nav class="sticky top-0 z-50 border-b border-[var(--border-color)] bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="主导航" data-pagefind-ignore><div class="mx-auto flex h-[4.25rem] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"><div class="flex items-center gap-7 lg:gap-10"><a href="/" class="group flex shrink-0 items-center" aria-label="唐瑞平 首页"><span class="text-[18px] font-bold leading-none tracking-tight text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[19px]">唐瑞平</span></a><div class="hidden items-center gap-6 text-[15px] font-medium md:flex lg:gap-7"><a href="/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">首页</a><a href="/post/" aria-current="page" class="relative py-1 transition-colors font-semibold text-[var(--accent-text)] after:absolute after:inset-x-0 after:-bottom-[1.2rem] after:h-0.5 after:rounded-full after:bg-[var(--accent)]">归档</a><a href="/categories/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">分类</a><a href="/tags/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">标签</a><a href="/gallery/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">相册</a><a href="/music/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">音乐</a><a href="/about/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">关于</a></div></div><div class="flex items-center gap-2.5"><div id="site-search" data-pagefind-ignore data-astro-cid-ac66eqjo><button id="search-open" type="button" aria-label="站内搜索" title="站内搜索（Ctrl/⌘ + K）" class="inline-flex h-9 items-center gap-2.5 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-3.5 text-[13px] font-medium text-[var(--text-main)] shadow-xs transition-colors hover:border-[var(--accent)]/50" data-astro-cid-ac66eqjo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" data-astro-cid-ac66eqjo><circle cx="11" cy="11" r="7" data-astro-cid-ac66eqjo></circle><path d="m20 20-3.5-3.5" data-astro-cid-ac66eqjo></path></svg><span class="hidden sm:inline" data-astro-cid-ac66eqjo>搜索文章</span><kbd class="hidden rounded border border-[var(--border-color)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-muted)] md:inline" data-astro-cid-ac66eqjo>⌘K</kbd></button><dialog id="search-dialog" class="search-dialog m-auto max-h-[82dvh] w-[min(48rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-0 text-[var(--text-main)] shadow-2xl backdrop:bg-[#070b14]/55 backdrop:backdrop-blur-sm sm:max-h-[75vh]" aria-label="站内搜索" data-astro-cid-ac66eqjo><div class="flex max-h-[82dvh] flex-col sm:max-h-[75vh]" data-astro-cid-ac66eqjo><div class="flex shrink-0 items-center justify-between border-b border-[var(--border-color)] px-5 py-3.5" data-astro-cid-ac66eqjo><span class="text-[15px] font-semibold" data-astro-cid-ac66eqjo>站内搜索</span><button id="search-close" type="button" class="rounded-full px-3 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--tag-bg)] hover:text-[var(--accent-text)]" data-astro-cid-ac66eqjo>关闭 (ESC)</button></div><div class="shrink-0 space-y-2.5 border-b border-[var(--border-color)] px-5 py-3.5" data-astro-cid-ac66eqjo><div class="relative flex items-center" data-astro-cid-ac66eqjo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" data-astro-cid-ac66eqjo><circle cx="11" cy="11" r="7" data-astro-cid-ac66eqjo></circle><path d="m20 20-3.5-3.5" data-astro-cid-ac66eqjo></path></svg><input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索文章标题、正文（至少输入 2 个字）…" aria-label="搜索文章标题或正文" class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--tag-bg)] py-2.5 pl-10 pr-16 text-[15px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]" data-astro-cid-ac66eqjo><button id="search-clear" type="button" class="hidden absolute right-2.5 rounded-lg px-2 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--card-bg)] hover:text-[var(--accent-text)]" data-astro-cid-ac66eqjo>清除</button></div><p id="search-status" role="status" aria-live="polite" class="text-xs leading-relaxed text-[var(--text-muted)]" data-astro-cid-ac66eqjo>请输入至少 2 个字符的关键词开始搜索（支持空格分隔多个词）。</p></div><div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5" data-astro-cid-ac66eqjo><div id="search" class="space-y-4" data-astro-cid-ac66eqjo><ul id="search-results" class="space-y-3" data-astro-cid-ac66eqjo></ul><button id="search-more" type="button" class="hidden w-full rounded-xl border border-[var(--border-color)] bg-[var(--surface-subtle)] py-2.5 text-center text-xs font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--accent)]" data-astro-cid-ac66eqjo>加载更多结果</button></div></div></div></dialog></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.BU56ybwX.js"></script><!-- 深浅色切换：图标随 .dark 类切换，无需任何库 --><button id="theme-toggle" type="button" aria-label="切换深浅色模式" title="切换深浅色模式" class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text-muted)] shadow-xs transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--text-main)]"><svg class="theme-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="theme-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button><!-- 企业级主 CTA 按钮 --><a href="/post/" class="hidden h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:inline-flex"><span>浏览归档</span><span aria-hidden="true" class="text-sm leading-none">›</span></a><!-- 移动端折叠菜单 --><button id="menu-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mobile-menu" class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text-muted)] md:hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" class="h-4 w-4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div></div><div id="mobile-menu" class="hidden border-t border-[var(--border-color)] bg-[var(--page-bg)] px-4 py-3 md:hidden"><div class="flex flex-col gap-1 text-sm text-[var(--text-muted)]"><a href="/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">首页</a><a href="/post/" aria-current="page" class="rounded-lg px-3 py-2 font-medium transition-colors bg-[var(--accent-soft)] text-[var(--accent-text)]">归档</a><a href="/categories/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">分类</a><a href="/tags/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">标签</a><a href="/gallery/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">相册</a><a href="/music/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">音乐</a><a href="/about/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">关于</a></div></div></nav><div class="atmo-shell relative overflow-x-clip" data-atmo-shell><div class="atmo-backdrop pointer-events-none absolute inset-0 overflow-hidden select-none atmo-backdrop--subtle" aria-hidden="true"><!-- 1. 全区天幕底色（随 data-atmosphere 丝滑切换 6 种天色光影） --><div class="atmo-sky absolute inset-0"></div><!-- 2. 精密工程坐标微网格（向边缘自然淡出） --><div class="atmo-grid absolute inset-0"></div><!-- 3. 可插拔矢量视觉层（默认展示流体丝带，支持相册/音乐等页面按需覆写） --><div class="pointer-events-none absolute inset-x-0 top-0 overflow-hidden select-none h-[36rem] opacity-55" aria-hidden="true"><!-- 柔光氛围底晕 --><div class="atmo-core-glow absolute -right-24 -top-24 h-[520px] w-[780px] rounded-full blur-3xl sm:-right-10 sm:w-[960px]"></div><!-- 多折面弯曲丝带矢量层（跟随 6 种天色变量动态换色） --><svg class="stripe-ribbon-layer-b absolute inset-y-0 right-0 h-full w-[140%] max-w-none translate-x-[26%] sm:w-[115%] sm:translate-x-[10%] lg:w-[94%] lg:translate-x-0" viewBox="0 0 1440 760" fill="none" preserveAspectRatio="xMaxYMin slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="srb-subtle-band-1" x1="560" y1="-40" x2="1340" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.18"></stop><stop offset="32%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.52"></stop><stop offset="66%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.68"></stop><stop offset="100%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.76"></stop></linearGradient><linearGradient id="srb-subtle-band-2" x1="680" y1="-60" x2="1360" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.38"></stop><stop offset="36%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.68"></stop><stop offset="72%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.80"></stop><stop offset="100%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.84"></stop></linearGradient><linearGradient id="srb-subtle-band-3" x1="800" y1="-60" x2="1380" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.70"></stop><stop offset="38%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.92"></stop><stop offset="74%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.86"></stop><stop offset="100%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.78"></stop></linearGradient><linearGradient id="srb-subtle-band-4" x1="940" y1="-80" x2="1440" y2="720" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-node-inner)" stop-opacity="0.78"></stop><stop offset="45%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.88"></stop><stop offset="100%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.85"></stop></linearGradient><linearGradient id="srb-subtle-highlight" x1="760" y1="0" x2="1280" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"></stop><stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.30"></stop><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"></stop></linearGradient><!-- 标准 SVG 1.1 双遮罩：左侧羽化 + 底部渐隐融入页身 --><linearGradient id="srb-subtle-left-fade" x1="380" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="white" stop-opacity="0"></stop><stop offset="38%" stop-color="white" stop-opacity="0.46"></stop><stop offset="74%" stop-color="white" stop-opacity="0.94"></stop><stop offset="100%" stop-color="white" stop-opacity="1"></stop></linearGradient><mask id="srb-subtle-left-mask"><rect x="0" y="0" width="1440" height="760" fill="url(#srb-subtle-left-fade)"></rect></mask><linearGradient id="srb-subtle-bottom-fade" x1="0" y1="420" x2="0" y2="760" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="white" stop-opacity="1"></stop><stop offset="65%" stop-color="white" stop-opacity="0.45"></stop><stop offset="100%" stop-color="white" stop-opacity="0"></stop></linearGradient><mask id="srb-subtle-bottom-mask"><rect x="0" y="0" width="1440" height="760" fill="url(#srb-subtle-bottom-fade)"></rect></mask><filter id="srb-subtle-soft-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="28"></feGaussianBlur></filter><filter id="srb-subtle-feather-blur" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="12"></feGaussianBlur></filter></defs><g mask="url(#srb-subtle-left-mask)"><g mask="url(#srb-subtle-bottom-mask)"><!-- 底层柔和漫射光带 --><path d="M520 -80 C 660 80, 610 340, 820 510 C 960 620, 1080 680, 1210 760 L 1540 760 L 1540 -80 Z" fill="url(#srb-subtle-band-1)" filter="url(#srb-subtle-soft-blur)" opacity="0.82"></path><!-- 第一层：外翼羽化宽带 --><path d="M575 -70 C 700 95, 675 335, 895 515 C 1030 625, 1130 695, 1235 760 L 1520 760 C 1410 605, 1300 455, 1175 290 C 1045 120, 965 10, 900 -70 Z" fill="url(#srb-subtle-band-1)" filter="url(#srb-subtle-feather-blur)" opacity="0.82"></path><!-- 第二层：中景弯曲折叠丝带 --><path d="M685 -70 C 790 85, 815 305, 1005 485 C 1120 595, 1195 680, 1275 760 L 1500 760 C 1390 585, 1300 425, 1195 265 C 1090 105, 1015 10, 960 -70 Z" fill="url(#srb-subtle-band-2)" filter="url(#srb-subtle-feather-blur)" opacity="0.85"></path><!-- 第三层：主脊线折叠弧面 --><path d="M805 -70 C 895 75, 920 270, 1080 445 C 1175 550, 1245 650, 1315 760 L 1455 760 C 1380 590, 1305 425, 1205 260 C 1110 105, 1055 0, 1010 -70 Z" fill="url(#srb-subtle-band-3)" opacity="0.92"></path><!-- 第四层：右上边缘高饱和收束 --><path d="M950 -70 C 1020 85, 1065 255, 1190 425 C 1275 540, 1345 645, 1410 760 L 1540 760 L 1540 -70 Z" fill="url(#srb-subtle-band-4)" opacity="0.86"></path><!-- 细锐丝绸高光弧线 --><path d="M805 -70 C 895 75, 920 270, 1080 445 C 1175 550, 1245 650, 1315 760" stroke="url(#srb-subtle-highlight)" stroke-width="2" fill="none"></path><path d="M1010 -70 C 1055 0, 1110 105, 1205 260 C 1305 425, 1380 590, 1455 760" stroke="url(#srb-subtle-highlight)" stroke-width="1.5" opacity="0.65" fill="none"></path></g></g></svg><!-- 移动端窄屏保护渐变遮罩：保障左侧标题文字清晰锐利 --><div class="absolute inset-0 bg-gradient-to-r from-[var(--atmo-bottom-tint)] from-15% via-[var(--atmo-bottom-tint)]/82 via-55% to-transparent md:hidden"></div></div><!-- 4. 外部自定义页头大图层（若 bannerImage 为空或加载失败则自动隐身） --><!-- 5. 底层边缘柔光收束，保证与下方页脚无缝衔接 --><div class="atmo-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-28"></div></div><div class="relative"><header class="relative z-30 bg-transparent" data-banner-header data-pagefind-ignore><div class="relative mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12"><!-- 顶部面包屑与快捷操作子栏 --><div class="atmo-hdr-rails atmo-hdr-divider flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 lg:px-12"><div class="atmo-hdr-muted flex min-w-0 flex-wrap items-center gap-2 text-[13px] sm:text-sm"><nav aria-label="面包屑导航" class="flex min-w-0 flex-wrap items-center gap-2"><a href="/" class="transition-colors hover:opacity-100">首页</a><span class="opacity-45" aria-hidden="true">/</span><a href="/categories/%E6%8A%80%E6%9C%AF/" class="transition-colors hover:opacity-100">技术</a><span class="opacity-45" aria-hidden="true">/</span><span class="atmo-hdr-title max-w-[18rem] truncate font-medium sm:max-w-lg">为Hexo博客Valine评论启用邮件通知提醒</span></nav></div><div class="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-2.5"><div class="relative z-40 inline-block" data-atmo-control data-pagefind-ignore><button type="button" data-atmo-trigger aria-haspopup="menu" aria-expanded="false" title="切换页面天色与科技星芒背景" class="atmo-trigger-btn inline-flex items-center gap-1.5 rounded-full border backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] h-7 px-2.5 text-[11px] font-medium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><span data-atmo-current-label class="whitespace-nowrap">黄昏</span><svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5 opacity-60 transition-transform duration-150" data-atmo-chevron aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"></path></svg></button><div data-atmo-menu role="menu" aria-label="选择天色与科技背景氛围" hidden class="atmo-menu-panel absolute right-0 z-50 mt-2 w-48 origin-top-right rounded-2xl border p-1.5 shadow-2xl"><div class="mb-1 flex items-center justify-between px-2.5 py-1"><span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] opacity-65">ATMOSPHERE</span><span class="text-[10px] opacity-55">天色视界</span></div><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="predawn" data-atmo-label="破晓前" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--predawn h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">破晓前</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">冷雾靛青</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="sunrise" data-atmo-label="日出" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--sunrise h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">日出</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">晨曦暖金</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="day" data-atmo-label="日间" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--day h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">日间</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">晴空光谱</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="dusk" data-atmo-label="黄昏" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--dusk h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">黄昏</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">琥珀星芒</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="sunset" data-atmo-label="日落" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--sunset h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">日落</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">暮紫余晖</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="night" data-atmo-label="夜间" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--night h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">夜间</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">深空星轨</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button></div></div><script>
+  (() => {
+    const VALID = new Set(['predawn', 'sunrise', 'day', 'dusk', 'sunset', 'night']);
+    const DARK_ATMOS = new Set(['predawn', 'sunset', 'night']);
+    const LABELS = {
+      predawn: '破晓前',
+      sunrise: '日出',
+      day: '日间',
+      dusk: '黄昏',
+      sunset: '日落',
+      night: '夜间',
+    };
+
+    const syncUI = () => {
+      const current = VALID.has(document.documentElement.dataset.atmosphere || '')
+        ? document.documentElement.dataset.atmosphere
+        : 'dusk';
+
+      document.querySelectorAll('[data-atmo-current-label]').forEach((el) => {
+        el.textContent = LABELS[current] || '黄昏';
+      });
+      document.querySelectorAll('[data-atmo-option]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-atmo-option') === current;
+        btn.setAttribute('aria-checked', String(isActive));
+        btn.classList.toggle('is-active', isActive);
+        const check = btn.querySelector('[data-atmo-check]');
+        if (check) check.classList.toggle('hidden', !isActive);
+      });
+    };
+
+    window.__syncAtmosphereUI = syncUI;
+
+    const closeAllMenus = (restoreFocus = false) => {
+      document.querySelectorAll('[data-atmo-control]').forEach((root) => {
+        const trigger = root.querySelector('[data-atmo-trigger]');
+        const menu = root.querySelector('[data-atmo-menu]');
+        const chevron = root.querySelector('[data-atmo-chevron]');
+        const wasOpen = trigger?.getAttribute('aria-expanded') === 'true';
+        const hadFocusInside =
+          restoreFocus && wasOpen && menu instanceof HTMLElement && menu.contains(document.activeElement);
+        trigger?.setAttribute('aria-expanded', 'false');
+        chevron?.classList.remove('rotate-180');
+        if (menu instanceof HTMLElement) menu.hidden = true;
+        if (hadFocusInside && trigger instanceof HTMLElement) {
+          trigger.focus({ preventScroll: true });
+        }
+      });
+    };
+
+    const applyAtmosphere = (mode) => {
+      if (!VALID.has(mode)) return;
+      const root = document.documentElement;
+      const nextTheme = DARK_ATMOS.has(mode) ? 'dark' : 'light';
+      root.classList.add('theme-switching');
+      root.classList.toggle('dark', nextTheme === 'dark');
+      root.dataset.theme = nextTheme;
+      root.dataset.atmosphere = mode;
+      void root.offsetHeight;
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+      try {
+        localStorage.setItem('blog-atmosphere', mode);
+        localStorage.setItem('theme', nextTheme);
+      } catch {}
+      syncUI();
+    };
+
+    const alignMenu = (trigger, menu) => {
+      if (!(trigger instanceof HTMLElement) || !(menu instanceof HTMLElement)) return;
+      const rect = trigger.getBoundingClientRect();
+      const menuWidth = 192;
+      const margin = 12;
+      const fitsRight = rect.right - menuWidth >= margin;
+      const fitsLeft = rect.left + menuWidth <= window.innerWidth - margin;
+      const useLeft = !fitsRight && (fitsLeft || rect.left < window.innerWidth / 2);
+      menu.classList.toggle('right-0', !useLeft);
+      menu.classList.toggle('origin-top-right', !useLeft);
+      menu.classList.toggle('left-0', useLeft);
+      menu.classList.toggle('origin-top-left', useLeft);
+    };
+
+    // 直接在每个控件按钮上绑定监听，避免外部容器事件委派冲突并彻底保证鼠标/触控/键盘零延迟响应
+    document.querySelectorAll('[data-atmo-control]').forEach((root) => {
+      if (root.getAttribute('data-atmo-bound') === '1') return;
+      root.setAttribute('data-atmo-bound', '1');
+
+      const trigger = root.querySelector('[data-atmo-trigger]');
+      const menu = root.querySelector('[data-atmo-menu]');
+      const chevron = root.querySelector('[data-atmo-chevron]');
+      const options = Array.from(root.querySelectorAll('[data-atmo-option]')).filter(
+        (node) => node instanceof HTMLElement,
+      );
+
+      trigger?.addEventListener('click', () => {
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        closeAllMenus();
+        if (!isOpen && menu instanceof HTMLElement) {
+          alignMenu(trigger, menu);
+          trigger.setAttribute('aria-expanded', 'true');
+          chevron?.classList.add('rotate-180');
+          menu.hidden = false;
+          const activeOption =
+            options.find((btn) => btn.getAttribute('aria-checked') === 'true') || options[0];
+          activeOption?.focus({ preventScroll: true });
+        }
+      });
+
+      menu?.addEventListener('keydown', (event) => {
+        if (!options.length) return;
+        const currentIndex = options.indexOf(document.activeElement);
+        let nextIndex = -1;
+        if (event.key === 'ArrowDown') {
+          nextIndex = currentIndex >= 0 ? (currentIndex + 1) % options.length : 0;
+        } else if (event.key === 'ArrowUp') {
+          nextIndex = currentIndex >= 0 ? (currentIndex - 1 + options.length) % options.length : options.length - 1;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = options.length - 1;
+        }
+        if (nextIndex >= 0) {
+          event.preventDefault();
+          options[nextIndex]?.focus({ preventScroll: true });
+        }
+      });
+
+      options.forEach((optionBtn) => {
+        optionBtn.addEventListener('click', () => {
+          const mode = optionBtn.getAttribute('data-atmo-option');
+          if (mode) applyAtmosphere(mode);
+          closeAllMenus();
+          if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+        });
+      });
+    });
+
+    if (!window.__atmoGlobalDocBound) {
+      window.__atmoGlobalDocBound = true;
+      document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target || !target.closest('[data-atmo-control]')) {
+          closeAllMenus();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeAllMenus(true);
+      });
+    }
+
+    syncUI();
+  })();
+</script><a href="/post/hexo-valine-admin.md" class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px] atmo-hdr-pill border backdrop-blur-md transition-[border-color] duration-150"><span>纯文本 .md</span></a><a href="#comments" class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px] atmo-hdr-pill border backdrop-blur-md transition-[border-color] duration-150"><span>留言区</span></a><a href="/post/" class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px] bg-[var(--accent)] text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.5)] transition-colors hover:bg-[var(--accent-hover)]"><span>全部文章</span><span aria-hidden="true">›</span></a></div></div><!-- 通栏主标题展示区 + 右上角天色视界切换控制 --></div></header><div class="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12"><div class="stripe-rails px-4 py-8 sm:px-8 sm:py-12 lg:px-12"><main class="min-w-0 scroll-mt-20" id="main-content"><div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18.5rem] xl:grid-cols-[minmax(0,1fr)_20.5rem] xl:gap-12"><article class="min-w-0 max-w-[58rem]" data-pagefind-body><div class="border-b border-[var(--border-color)] pb-7"><div class="flex flex-wrap items-center gap-2.5 text-[13px]"><a href="/categories/%E6%8A%80%E6%9C%AF/" class="rounded-full bg-[var(--accent-soft)] px-3 py-1 font-semibold text-[var(--accent-text)] transition-colors hover:opacity-85">技术</a><time class="font-mono text-[var(--text-muted)]" datetime="2020-09-09T00:00:00.000Z">发布于 2020年9月9日</time><time class="font-mono text-[var(--text-muted)]" datetime="2021-04-10T00:00:00.000Z">· 更新于 2021年4月10日</time><span class="font-mono text-[var(--text-muted)]">· 3212 字 · 约 12 分钟读完</span></div><h1 class="mt-4 text-3xl font-bold leading-tight tracking-tight text-[var(--text-main)] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.18]" data-pagefind-meta="title">为Hexo博客Valine评论启用邮件通知提醒</h1><div class="mt-5 flex flex-wrap items-center gap-2 text-[13px]"><a href="/tags/HEXO/" class="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-1 text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">#HEXO</a><a href="/tags/%E7%BD%91%E7%AB%99/" class="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-1 text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">#网站</a></div></div><div class="stripe-pastel-frame my-8 overflow-hidden rounded-2xl border border-[var(--border-color)] p-2.5 sm:p-3.5"><img src="https://static-1252739229.file.myqcloud.com/trpic/valine.webp" alt="为Hexo博客Valine评论启用邮件通知提醒" data-post-cover class="aspect-video w-full rounded-xl bg-[var(--surface-subtle)] object-cover shadow-xs dark:brightness-[0.94]" loading="eager" decoding="async" fetchpriority="high"></div><div class="mt-7 min-w-0"><!-- Answer-First：核心结论 / 摘要（frontmatter.tldr 配置后显示） --><aside class="stripe-pastel-frame mb-7 rounded-2xl border border-[var(--accent)]/25 p-5 sm:p-6" aria-label="核心结论与摘要"><h2 class="flex items-center gap-2 text-[15px] font-semibold text-[var(--accent-text)]"><span aria-hidden="true">✦</span> 核心结论 / 摘要</h2><p class="mt-2.5 whitespace-pre-wrap text-[15px] leading-relaxed text-[var(--text-main)] sm:text-base">本文记录为 Hexo 博客的 Valine 评论系统接入 Valine-Admin 邮件通知的踩坑过程：对比 QQ、Gmail、Yandex、阿里云等邮箱 SMTP 的可用性，并梳理 LeanCloud 国际版、云引擎部署与定时唤醒任务的配置要点。</p></aside><!-- 时效性提示：最后更新时间超过 2 年半的历史技术文章 --><aside class="mb-7 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-[13.5px] leading-relaxed text-[var(--text-muted)] sm:text-sm" aria-label="时效性提示" data-pagefind-ignore><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg><p><strong class="font-semibold text-[var(--text-main)]">时效性提示：</strong>本文发布于<time datetime="2020-09-09T00:00:00.000Z">2020年9月9日</time>，最后更新于<time datetime="2021-04-10T00:00:00.000Z">2021年4月10日</time>，距今时长两年半。部分平台策略、工具版本或服务状态可能已变更，请以官方最新文档为准。</p></aside><!-- 正文：语义化 <article> 内，外层由 BaseLayout 的 <main> 包裹；内容参与 Pagefind 全文索引 --><div class="butterfly-prose"><h3 id="关于邮件系统的选择问题和采坑">关于邮件系统的选择问题和采坑</h3>
+<p>类似的教程网上已有很多，并且<code>Valine-Admin</code>的官方教程就写的不错。接下来我侧重讲讲我自己遇到的坑，主要是邮件系统选择的坑。</p>
+<p>评论要启用邮件通知，那么必须要指定一个邮箱号并且开启SMTP，所以我第一个就排除了<code>QQ邮箱</code>。一来QQ邮箱需要绑定手机并且发送短信才可以配置<code>SMTP</code>，而且看V2上面有不少人说之前开启的SMTP被腾讯自动给关闭了。</p>
+<p>估计是为了安全，但不知道他们被关的<code>QQ邮箱</code>绑定了<code>手机号</code>没有，估计不绑定手机的应该也不多了吧！暂且不说这个，于是我就捣鼓谷歌邮箱开启<code>IMAP</code>，结果在<code>Leancloud</code>的云引擎上看的日志是<code>STMP配置失败</code>，估计是<code>Gmail</code>为了安全启阻止了登录。</p>
+<blockquote>
+<p>插入一段，后来， 经过摸索和练习，发现在<a href="https://myaccount.google.com/lesssecureapps" rel="noopener noreferrer" target="_blank">https://myaccount.google.com/lesssecureapps</a>开启<code>安全性较低的应用的访问权限</code>，同时在<a href="https://accounts.google.com/DisplayUnlockCaptcha" rel="noopener noreferrer" target="_blank">https://accounts.google.com/DisplayUnlockCaptcha</a>允许新的登录，日志查看是成功的，最后测试也是可行的。</p>
+</blockquote>
+<p>好，那就做罢！于是就想着用毛子的邮箱，先是试了下<code>mail.ru</code>，用<code>Chrome</code>自带翻译都没法翻译，作罢！于是就继续折腾<code>Yandex</code>，开启SMTP后，最终部署成功。</p>
+<p>遂自行测试，用的是网易邮箱，发现第一次评论有通知推送，第二次就没有了，查看日志显示<code>Message rejected under suspicion of SPAM</code>，嘞个去，被识别为垃圾邮件并且在垃圾箱都无法找到，又测试QQ邮箱，发现也一样，并且在QQ邮箱中的收件查询中都查不到拦截记录。</p>
+<p>哎，一开始我以为是<code>yandex.ru</code>之类的域名问题，那就自建域名邮箱吧，当然还是用Yandex来自建，结果发现一样，还是被拦截了，并且在DNS中有添加<code>v=spf1 redirect=_spf.yandex.net</code>这样的记录，难道是生效时间要几天？</p>
+<p>本来想着是等几天看看会不会有好转，后面用<a href="https://www.mail-tester.com/" rel="noopener noreferrer" target="_blank">https://www.mail-tester.com</a>测试一下邮件，发送测试邮件居然要验证码，而且验证码模糊不清，分不清是俄文字母还是英文字母（最讨厌Yandex有时候登录显示俄文验证码，之前遇到过，体验极度不友好），不知道是发送邮件的地址问题，还是Yandex对我邮件内容识别的问题，折腾了这么久没什么耐心了，一气之下直接删除了域名解析！</p>
+<p>于是又辗转<code>ZOHO</code>看看，体验一番后，有些UI界面感觉是十年前的样式，在验证<code>spf</code>的时候好几分钟都无法验证，印象并不好，最关键的是用国际版也要绑定手机号，这就很没意思了，要绑定手机号我直接用国内的邮箱就好了。</p>
+<p>搞这么多，不就是为了不想验证手机吗？于是又想起了阿里云邮箱，结果验证失败。阿里云的域名邮箱倒是可以的，我最开始就是拿着阿里云域名邮箱测试非常顺利，后面才想着用<code>Gmail</code>，<code>Yandex</code>。至于<code>雅虎</code>，没找到在哪里开启<code>SMTP</code>因此放弃了，本来想试一下<code>Outlook</code>的，最终想了想还是算了，就挑选了个QQ邮箱，发短信配置好了。</p>
+<blockquote>
+<p>阿里云域名邮箱（企业邮箱）是支持的，但阿里云个人邮箱不支持，因为两者的SMTP地址不一样，企业邮箱的SMTP为<code>smtp.mxhichina.com</code>，个人版的为<code>smtp.aliyun.com</code>，如需要使用，可自定义邮件服务器地址和端口信息，具体信息在文章末尾。</p>
+</blockquote>
+<p>为什么不想验证手机，逻辑是这样的。因为<code>Leancloud</code>用的是国际版，为什么用国际版<code>Leancloud</code>呢？因为9月6号发现，国内节点要实名认证，不然在20几号就停止账户下的应用，于是我立马就把评论转移到国际节点，之前因为在《<a href="https://www.tangruiping.com/post/update-on-the-hexo-theme/">hexo主题更新和valine评论系统问题</a>》中遇到过华东节点好几天都无法使用而注册了国际节点。</p>
+<blockquote>
+<p>根据国家《网络安全法》第 24 条，使用 LeanCloud 服务的用户必须进行实名认证。请在 2020 年 9 月 21 日前登录 LeanCloud 控制台完成实名认证。届时我们将禁用仍未完成实名认证的用户名下的应用。</p>
+</blockquote>
+<p>所以，我想着，评论系统的邮件账户，也优先考虑国际的，不代表国际的有多好，纯碎是因为不需要验证手机。因为域名没有备案，用的<code>Leancloud</code>也没有实名，不想在邮箱上验证手机。</p>
+<p>不过最终还是败给了国内邮件服务商的识别技术，Yandex这种在国内是小众角色的还是不能考虑，因此我也就没有继续折腾其他的域名邮箱了，怕折腾到后面，结果还是被识别为垃圾邮件，并且在垃圾箱都无法找到的那种。</p>
+<h3 id="为valine评论开启邮件推送">为Valine评论开启邮件推送</h3>
+<p>首先参考<code>https://github.com/DesertsP/Valine-Admin</code>，然后在做之前你的博客系统已经是用了<code>Valine评论系统</code>的，因为这是直接操作<code>Leancloud</code>，跟你的<code>Hexo，Hugo</code>是没关系的，唯一确保你的博客是在用<code>Valine</code>。</p>
+<p>我这里以国际版为例，在<code>Leancloud</code>中找到<code>云引擎→部署→部署项目</code>点击，然后选择<code>Git部署→配置Git</code>，填写<code>https://github.com/DesertsP/Valine-Admin.git</code>保存，然后<code>云引擎→部署→部署项目→Git部署下/手动部署</code>点击部署一次，而上面链接的教程说的是设置界面，设置界面是用来自定义环境变量这一步骤使用的。</p>
+<p>接着是在<code>云引擎→设置→云引擎域名</code>这里添加一个域名吧，这个域名通过<code>https://你自定义的名字.avosapps.us/sign-up</code>访问即可注册，然后登录可查看并删减评论，不过我更喜欢直接操作数据库来完成。</p>
+<p>然后点击上面的<code>添加环境变量</code>如下（下面环境变量表格说明摘自官方文档）</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SITE_NAME</td>
+<td>Deserts</td>
+<td>[必填]博客名称</td>
+</tr>
+<tr>
+<td>SITE_URL</td>
+<td><a href="https://www.tangruiping.com/">https://www.tangruiping.com/</a></td>
+<td>[必填]首页地址</td>
+</tr>
+<tr>
+<td>SMTP_SERVICE</td>
+<td>QQ</td>
+<td>[新版支持]邮件服务提供商，支持 QQ、163、126、Gmail 以及 <a href="https://nodemailer.com/smtp/well-known/#supported-services" rel="noopener noreferrer" target="_blank">更多</a></td>
+</tr>
+<tr>
+<td>SMTP_USER</td>
+<td><a href="mailto:xxxxxx@qq.com">xxxxxx@qq.com</a></td>
+<td>[必填]SMTP登录用户</td>
+</tr>
+<tr>
+<td>SMTP_PASS</td>
+<td>ccxxxxxxxxch</td>
+<td>[必填]SMTP登录密码（QQ邮箱需要获取独立密码）</td>
+</tr>
+<tr>
+<td>SENDER_NAME</td>
+<td>Deserts</td>
+<td>[必填]发件人</td>
+</tr>
+<tr>
+<td>SENDER_EMAIL</td>
+<td><a href="mailto:xxxxxx@qq.com">xxxxxx@qq.com</a></td>
+<td>[必填]发件邮箱</td>
+</tr>
+<tr>
+<td>ADMIN_URL</td>
+<td><a href="https://xxx.leanapp.cn/" rel="noopener noreferrer" target="_blank">https://xxx.leanapp.cn/</a></td>
+<td>[建议]Web主机二级域名，用于自动唤醒</td>
+</tr>
+<tr>
+<td>BLOGGER_EMAIL</td>
+<td><a href="mailto:xxxxx@gmail.com">xxxxx@gmail.com</a></td>
+<td>[可选]博主通知收件地址，默认使用SENDER_EMAIL</td>
+</tr>
+<tr>
+<td>AKISMET_KEY</td>
+<td>xxxxxxxxxxxx</td>
+<td>[可选]Akismet Key 用于垃圾评论检测，设为MANUAL_REVIEW开启人工审核，留空不使用反垃圾</td>
+</tr>
+</tbody>
+</table>
+<p>我的配置完成如下图，我这里配置的是QQ邮箱，所以<code>SMTP_PASS</code>密码填写需要注意下，应该说是SMTP之类的授权码。另外，<code>BLOGGER_EMAIL</code>也推荐配置一下，这个是用来接收评论的，不填写则默认跟发送评论是一个邮箱。</p>
+<p>如果日志中出现失败的情况，你得考虑是不是QQ异地保护之类的玩意限制了，又或者改了QQ密码或QQ邮箱独立密码，都会导致授权码过期。</p>
+<p><img src="https://static-1252739229.file.myqcloud.com/trpic/valine-admin-1.webp" alt="LeanCloud 云引擎环境变量配置截图" loading="lazy" decoding="async"></p>
+<p>因为<code>Leancloud</code>免费版是会休眠的，因此还需要设置一下定时任务。创建定时任务，名称为半小时唤醒，函数选择<code>self-wake</code>，<code>Cron表达式</code>为<code>0 */30 0-16 * * ?</code></p>
+<p>再创建一个任务，名为每天8点检查失败的邮件补发，函数选择<code>resend-mails</code>，<code>Cron表达式</code>为 <code>0 0 0 * * ?</code></p>
+<p>如下是我设置好的截图，因为国际版的UTC时间，因此要减去8小时。</p>
+<p><img src="https://static-1252739229.file.myqcloud.com/trpic/valine-admin-2.webp" alt="LeanCloud 云引擎定时任务配置截图" loading="lazy" decoding="async"></p>
+<p>然后你在返回到上面的部署，重新部署一次。测试评论看看OK不，记得查看日志，不然被拦截了都不知道。每次修改了环境变量，都需要重新部署才可以生效。</p>
+<p><img src="https://static-1252739229.file.myqcloud.com/trpic/valine-admin-3.webp" alt="LeanCloud 云引擎重新部署操作截图" loading="lazy" decoding="async"></p>
+<p>一直不愿意搞这个系统，因为增加了维护成本。然而上个月有用户评论，过了十天我才发现，而且就算回复他，人家也收不到回复信息。</p>
+<p>我自己也有过这样的感受，如果没有推送信息，一般人是不可能去主动访问这个页面看看有没有信息回复，除非是特别重要的问题交流。</p>
+<p>又于4号换了主题，这个主题在配置中就可定义Valine的必填字段，如<code>nick,mail</code>，因此要评论必须得填写邮箱，配合这个系统也就变得合理了。</p>
+<p>最后再说一点，因为leancloud免费版限制的比较死，具体策略可到此查看<a href="https://leancloud.cn/docs/leanengine_plan.html#hash633315134" rel="noopener noreferrer" target="_blank">休眠策略</a>。</p>
+<p>我大概是早上9点这样开始运行，到现在晚上6点，已经出现<code>因流控原因，通过定时任务唤醒体验版实例失败，建议升级至标准版云引擎实例避免休眠 </code>。</p>
+<p>为什么出现这个状况呢？不是说免费有6小时的强制休眠吗？这里还每到最大额度限度呢！后面发现，是因为用函数来唤醒免费实例的人太多了，因此官方就对函数做了流控限制。毕竟是家小公司，禁不起大家这么去薅。</p>
+<p>因此可以考虑用其他服务商的云函数写个访问评论后台管理地址，定时去访问（唤醒）一次，后面就无需再次唤醒，可以交给先前的leancloud的定时任务即可。当然，如果项目开发者能够用其他云商的函数计算服务处理这个事情的话，那就更好了，阿里云的函数计算，腾讯的云函数，免费额度都还挺多的。</p>
+<p>出错的信息可在<code>云引擎→日志</code>中查看，请求失败的可在<code>云引擎→统计</code>中查看。</p>
+<p>最后，为了安全考虑，你还可以根据本章教程《<a href="https://www.tangruiping.com/post/valine-ip-email-privacy/">Hexo博客Valine评论系统IP邮箱泄露问题和解决方法</a>》去设置，以免泄露评论者的邮箱和IP地址。</p>
+<h3 id="leancloud欠费">leancloud欠费</h3>
+<p>昨天不小心开错了实例，开的是<code>云引擎→LeanDB→LeanCache</code>下的实例，后面关了，今天下午一看发现欠费0.4美元，关键是国际版不支持国内的支付方式，没办法，只好丢弃了那个账户，重新来过。希望各位不要开错，或者随意开一些自己不了解的东西，以免产生费用问题。</p>
+<h3 id="自定义邮件服务器地址">自定义邮件服务器地址</h3>
+<p>删除SMTP_SERVICE环境变量，新增以下变量。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMTP_HOST</td>
+<td>smtp.aliyun.com</td>
+<td>[可选]SMTP_SERVICE留空时，自定义SMTP服务器地址</td>
+</tr>
+<tr>
+<td>SMTP_PORT</td>
+<td>465</td>
+<td>[可选]SMTP_SERVICE留空时，自定义SMTP端口</td>
+</tr>
+<tr>
+<td>SMTP_SECURE</td>
+<td>true</td>
+<td>[可选]SMTP_SERVICE留空时填写</td>
+</tr>
+</tbody>
+</table>
+<p>这样做的好处是什么？比如你自建域名邮箱（阿里云企业邮箱默认即支持，无需自定义），或者用阿里云邮件推送，就需要用到自定义邮件服务器地址了，默认的支持范围有限。</p>
+<table>
+<thead>
+<tr>
+<th>邮箱服务</th>
+<th>SMTP地址</th>
+<th>服务器端口号（非加密）</th>
+<th>服务器端口号（SSL加密）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阿里云邮箱个人版</td>
+<td>smtp.aliyun.com</td>
+<td>25</td>
+<td>465</td>
+</tr>
+<tr>
+<td>阿里云邮箱企业版</td>
+<td>smtp.mxhichina.com</td>
+<td>25</td>
+<td>465</td>
+</tr>
+<tr>
+<td>阿里云邮件推送（华东杭州）</td>
+<td>smtpdm.aliyun.com</td>
+<td>默认禁用</td>
+<td>465</td>
+</tr>
+<tr>
+<td>阿里云邮件推送（新加坡）</td>
+<td>smtpdm-ap-southeast-1.aliyun.com</td>
+<td>默认禁用</td>
+<td>465</td>
+</tr>
+<tr>
+<td>阿里云邮件推送（悉尼）</td>
+<td>smtpdm-ap-southeast-2.aliyun.com</td>
+<td>默认禁用</td>
+<td>465</td>
+</tr>
+</tbody>
+</table>
+<p>而阿里云邮件推送，每天200封免费额度，对个人站点来说，足够用了。</p>
+<h3 id="关于leancloud存储服务数据已归档问题">关于LeanCloud存储服务数据已归档问题</h3>
+<p>当你的博客valine评论系统出现如下问题时 <code>Code 504: The app is archived, please restore in console before use. [400 GET https://us.avoscloud.com/1.1/classes/Comment]</code> 很可能是因为超过30天没有访问，导致LeanCloud为你的数据做了归档处理以节省服务器资源，打开LeanCloud控制台主页激活即可，如图下图所示，随后会提示<code>应用恢复中，该操作大约需要 10-30 分钟</code>，实际测试立马即可使用。</p>
+<p><img src="https://static-1252739229.file.myqcloud.com/trpic/leancloud-archived.webp" alt="LeanCloud存储服务数据已归档" loading="lazy" decoding="async"></p>
+<p>有兴趣的朋友可点击这里查看<a href="https://leancloud.cn/docs/error_code.html#hash1393068" rel="noopener noreferrer" target="_blank">错误码详解 - LeanCloud 文档</a>说明。</p>
+<ul>
+<li>信息 - <code>The app is archived, please restore in console before use.</code></li>
+<li>含义 - 应用结构化数据存储长时期无访问被归档，请访问 LeanCloud 控制台自助激活。如果激活遇到问题，请通过工单、论坛联系我们处理。</li>
+</ul></div><!-- 上/下一篇导航 --><nav class="mt-12 grid gap-4 border-t border-[var(--border-color)] pt-7 sm:grid-cols-2" aria-label="文章导航" data-pagefind-ignore><a href="/post/aliyun-drive-teambition/" rel="prev" class="group rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 shadow-2xs transition-colors hover:border-[var(--accent)]"><span class="block font-mono text-xs text-[var(--text-muted)]">← 上一篇</span><span class="mt-1.5 block text-[15px] font-semibold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">申请阿里云Teambition网盘和对网盘产品运营策略的思考</span></a><a href="/post/coding-pages-website/" rel="next" class="group rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 text-left shadow-2xs transition-colors hover:border-[var(--accent)] sm:text-right"><span class="block font-mono text-xs text-[var(--text-muted)]">下一篇 →</span><span class="mt-1.5 block text-[15px] font-semibold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">Coding Pages 与腾讯云静态网站合并后变相为收费</span></a></nav><div data-pagefind-ignore><section class="mt-9 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 shadow-2xs" aria-label="版权声明"><div class="flex items-start gap-4"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-lg font-bold text-[var(--accent-text)]" aria-hidden="true">©</span><div class="min-w-0 flex-1 text-[15px] leading-relaxed"><h2 class="font-bold text-[var(--text-main)]">版权声明</h2><p class="mt-1.5 text-[var(--text-muted)]">本文由<a href="https://www.tangruiping.com/about/" class="font-medium text-[var(--accent-text)] hover:underline">唐瑞平</a>发表，转载请注明出处。</p><p class="mt-1 break-all text-sm text-[var(--text-muted)]">本文链接：<a href="https://www.tangruiping.com/post/hexo-valine-admin/" class="font-mono text-[var(--accent-text)] hover:underline">https://www.tangruiping.com/post/hexo-valine-admin/</a></p></div></div></section></div><!-- 主题聚类内链：按标签/分类重合度推荐 3–5 篇相关文章 --><div data-pagefind-ignore><aside class="stripe-pastel-frame mt-7 rounded-2xl border border-[var(--border-color)] p-5 sm:p-6" aria-labelledby="related-posts-title" data-pagefind-ignore><div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-1"><h2 id="related-posts-title" class="text-base font-bold text-[var(--text-main)]">相关文章推荐</h2><span class="font-mono text-xs text-[var(--text-muted)]">按标签与分类主题聚类</span></div><ul class="grid gap-3 sm:grid-cols-2"><li><a href="/post/service-worker-hexo/" class="group flex h-full flex-col justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-2xs transition-colors hover:border-[var(--accent)]/45"><div><h3 class="text-[15px] font-semibold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">启用Service Worker为Hexo博客再次加速</h3><div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"><span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-text)]">技术</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#HEXO</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#网站</span></div></div><time datetime="2020-08-30T00:00:00.000Z" class="mt-3 block font-mono text-xs text-[var(--text-muted)]">2020/08/30</time></a></li><li><a href="/post/hexo-markdown-rendering-problem/" class="group flex h-full flex-col justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-2xs transition-colors hover:border-[var(--accent)]/45"><div><h3 class="text-[15px] font-semibold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">在Hexo的Markdown中大括号出现渲染问题</h3><div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"><span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-text)]">技术</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#HEXO</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#网站</span></div></div><time datetime="2020-08-27T00:00:00.000Z" class="mt-3 block font-mono text-xs text-[var(--text-muted)]">2020/08/27</time></a></li><li><a href="/post/hexo-hugo-vuepress-gatsby/" class="group flex h-full flex-col justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-2xs transition-colors hover:border-[var(--accent)]/45"><div><h3 class="text-[15px] font-semibold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">Hexo Hugo Vuepress Gatsby静态网站生成器的选择</h3><div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"><span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-text)]">技术</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#HEXO</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#网站</span></div></div><time datetime="2020-08-08T00:00:00.000Z" class="mt-3 block font-mono text-xs text-[var(--text-muted)]">2020/08/08</time></a></li><li><a href="/post/valine-ip-email-privacy/" class="group flex h-full flex-col justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-2xs transition-colors hover:border-[var(--accent)]/45"><div><h3 class="text-[15px] font-semibold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">Hexo博客Valine评论系统IP邮箱泄露问题和解决方法</h3><div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"><span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-text)]">技术</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#HEXO</span><span class="rounded-md bg-[var(--tag-bg)] px-2 py-0.5">#网站</span></div></div><time datetime="2020-08-04T00:00:00.000Z" class="mt-3 block font-mono text-xs text-[var(--text-muted)]">2020/08/04</time></a></li></ul></aside></div><div data-pagefind-ignore><section id="comments" data-comments-root data-api="https://astrocomments.tangruiping.com" data-turnstile-key="0x4AAAAAAGw3HlFYO5RID2yc" data-slug="/post/hexo-valine-admin" class="mt-7 scroll-mt-24 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 shadow-[var(--shadow)] sm:p-8" aria-label="留言区" data-pagefind-ignore><div class="flex items-baseline gap-2.5"><h2 class="text-lg font-bold text-[var(--text-main)]">留言</h2><span data-comment-count class="font-mono text-sm font-normal text-[var(--text-muted)]">…</span></div><div class="mt-2 flex flex-wrap items-center gap-2"><p data-comment-status role="status" aria-live="polite" class="text-[13px] text-[var(--text-muted)]">滚动到此处时加载留言…</p><button type="button" data-comments-retry class="hidden rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]">点击重试</button></div><div data-comment-list class="mt-4 space-y-3"></div><p data-readonly-banner class="mt-5 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-[13px] leading-relaxed text-[var(--text-main)]" role="status">当前留言系统处于维护/只读状态，暂不开放新留言提交，仅展示历史评论。</p><form data-comment-form class="mt-6 space-y-4" novalidate><!-- 回复目标提示 --><div data-reply-banner class="hidden items-center justify-between gap-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2 text-xs"><span>正在回复 <strong data-reply-target class="text-[var(--accent-text)]"></strong></span><button type="button" data-cancel-reply class="shrink-0 rounded-full px-2 py-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--tag-bg)] hover:text-[var(--accent-text)]">取消回复</button></div><div class="grid gap-4 sm:grid-cols-2"><div><label for="comment-nickname" class="mb-1.5 block text-[13px] font-medium">昵称 <span class="text-[var(--accent-text)]">*</span></label><input id="comment-nickname" data-nickname type="text" name="nickname" maxlength="30" required autocomplete="nickname" placeholder="怎么称呼你（1–30 字）" class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--tag-bg)] px-4 py-2.5 text-[15px] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"></div><div><label for="comment-email" class="mb-1.5 block text-[13px] font-medium">邮箱 <span class="font-normal text-[var(--text-muted)]">（可选，不公开）</span></label><input id="comment-email" data-email type="email" name="email" maxlength="254" autocomplete="email" placeholder="仅用于生成头像" class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--tag-bg)] px-4 py-2.5 text-[15px] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"></div></div><div><label for="comment-website" class="mb-1.5 block text-[13px] font-medium">网站 <span class="font-normal text-[var(--text-muted)]">（可选）</span></label><input id="comment-website" data-website type="url" name="website" maxlength="255" autocomplete="url" placeholder="https://example.com" class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--tag-bg)] px-4 py-2.5 text-[15px] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"></div><div><label for="comment-content" class="mb-1.5 block text-[13px] font-medium">留言内容 <span class="text-[var(--accent-text)]">*</span></label><textarea id="comment-content" data-content name="content" rows="4" maxlength="1000" required placeholder="写下你的想法（纯文本）" class="w-full resize-y rounded-xl border border-[var(--border-color)] bg-[var(--tag-bg)] px-4 py-3 text-[15px] leading-relaxed outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"></textarea><div class="mt-1.5 flex items-center justify-between text-xs text-[var(--text-muted)]"><span>最多 1000 字</span><span><span data-char-count>0</span>/1000</span></div></div><div><div data-turnstile class="min-h-[65px]"></div><div class="mt-1 flex flex-wrap items-center gap-2"><p data-turnstile-status class="hidden text-xs leading-relaxed text-amber-600 dark:text-amber-400"></p><button type="button" data-turnstile-retry class="hidden rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]">重试校验</button></div></div><div class="flex flex-wrap items-center gap-3"><button data-submit-button type="submit" class="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50">提交留言</button><span data-form-status role="status" aria-live="polite" class="text-xs"></span></div></form><div class="mt-5 space-y-3"><div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-dashed border-[var(--border-color)] px-3.5 py-2.5 text-xs"><label class="flex cursor-pointer items-center gap-1.5 select-none"><input type="checkbox" data-admin-toggle class="accent-[var(--accent-text)]"><span class="font-medium">博主模式</span></label><input data-admin-token type="password" autocomplete="off" spellcheck="false" placeholder="博主密钥（Admin Token，仅存本机）" class="min-w-[12rem] flex-1 bg-transparent text-xs text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)]"><button type="button" data-admin-clear class="shrink-0 rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]">清除本机密钥</button><span data-admin-status role="status" aria-live="polite" class="text-[11px] text-[var(--text-muted)]"></span></div><div data-pending-panel class="hidden space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-xs font-semibold text-[var(--text-main)]"><span>待审留言管理</span><span data-pending-count class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--accent-text)]">0</span></div><button type="button" data-pending-refresh class="rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-text)]">刷新待审</button></div><p data-pending-status class="text-xs text-[var(--text-muted)]"></p><div data-pending-list class="space-y-2.5"></div></div></div></section><script type="module" src="/_astro/Comments.astro_astro_type_script_index_0_lang.DZ5P85OB.js"></script></div></div></article><!-- 桌面端企业文档级粘性右侧栏（阅读进度 + 目录大纲 + 快捷操作） --><aside class="hidden lg:block" aria-label="文档导航与工具栏" data-pagefind-ignore><div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain pr-0.5"><div class="space-y-5" data-pagefind-ignore data-astro-cid-7k3pnqyz><div class="rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 shadow-xs" data-astro-cid-7k3pnqyz><div class="flex items-center justify-between gap-2" data-astro-cid-7k3pnqyz><span class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]" data-astro-cid-7k3pnqyz>READING TELEMETRY</span><span data-reading-pct class="font-mono text-xs font-semibold tabular-nums text-[var(--text-main)]" data-astro-cid-7k3pnqyz>0%</span></div><div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]" data-astro-cid-7k3pnqyz><div data-reading-bar class="h-full w-0 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] transition-[width] duration-150" data-astro-cid-7k3pnqyz></div></div><div class="mt-4 grid grid-cols-2 divide-x divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--surface-subtle)]/70 py-2.5 text-center" data-astro-cid-7k3pnqyz><div data-astro-cid-7k3pnqyz><span class="block font-mono text-base font-bold text-[var(--text-main)]" data-astro-cid-7k3pnqyz>3212</span><span class="text-[11px] text-[var(--text-muted)]" data-astro-cid-7k3pnqyz>全文字数</span></div><div data-astro-cid-7k3pnqyz><span class="block font-mono text-base font-bold text-[var(--text-main)]" data-astro-cid-7k3pnqyz>12 min</span><span class="text-[11px] text-[var(--text-muted)]" data-astro-cid-7k3pnqyz>预计阅读</span></div></div></div><nav data-toc class="rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 shadow-xs" aria-label="文章目录" data-astro-cid-7k3pnqyz><div class="flex items-center justify-between gap-2 border-b border-[var(--border-color)] pb-3" data-astro-cid-7k3pnqyz><h2 class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]" data-astro-cid-7k3pnqyz>目录大纲 · TOC</h2><a href="#main-content" class="text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent-text)]" title="回到文章顶部" data-astro-cid-7k3pnqyz>↑ 顶部</a></div><ul class="mt-3 max-h-[50vh] space-y-1 overflow-y-auto overscroll-contain border-l border-[var(--border-color)] pr-1" data-astro-cid-7k3pnqyz><li data-astro-cid-7k3pnqyz><a data-toc-link href="#关于邮件系统的选择问题和采坑" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13.5px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>关于邮件系统的选择问题和采坑</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#为valine评论开启邮件推送" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13.5px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>为Valine评论开启邮件推送</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#leancloud欠费" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13.5px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>leancloud欠费</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#自定义邮件服务器地址" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13.5px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>自定义邮件服务器地址</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#关于leancloud存储服务数据已归档问题" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13.5px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>关于LeanCloud存储服务数据已归档问题</a></li></ul></nav><div class="rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-xs" data-astro-cid-7k3pnqyz><p class="px-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-subtle)]" data-astro-cid-7k3pnqyz>QUICK ACTIONS</p><div class="mt-2.5 flex flex-col gap-1.5 text-[13px]" data-astro-cid-7k3pnqyz><a href="/post/hexo-valine-admin.md" class="flex items-center justify-between rounded-xl px-3 py-2 font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-text)]" data-astro-cid-7k3pnqyz><span data-astro-cid-7k3pnqyz>获取纯净 Markdown</span><span class="font-mono text-xs text-[var(--text-muted)]" data-astro-cid-7k3pnqyz>.md ↗</span></a><a href="#comments" class="flex items-center justify-between rounded-xl px-3 py-2 font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-text)]" data-astro-cid-7k3pnqyz><span data-astro-cid-7k3pnqyz>跳转文末留言区</span><span class="text-xs text-[var(--text-muted)]" data-astro-cid-7k3pnqyz>↓</span></a><a href="/post/" class="flex items-center justify-between rounded-xl px-3 py-2 font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-text)]" data-astro-cid-7k3pnqyz><span data-astro-cid-7k3pnqyz>浏览全站技术归档</span><span class="text-xs text-[var(--text-muted)]" data-astro-cid-7k3pnqyz>→</span></a></div></div></div><script type="module">(()=>{if(window.__tocInitBound)return;window.__tocInitBound=!0;let e=document.querySelector(`.butterfly-prose`),t=t=>{if(!t)return null;if(e)try{let n=e.querySelector(`[id="${CSS.escape(t)}"]`);if(n)return n}catch{}return document.getElementById(t)},n=Array.from(document.querySelectorAll(`[data-toc-link]`)),r=new Map,i=n.map(e=>{let n=(e.getAttribute(`href`)??``).slice(1);try{n=decodeURIComponent(n)}catch{}let i=t(n);return n&&i&&r.set(n,i),{link:e,id:n,el:i}}).filter(e=>!!e.id&&!!e.el),a=()=>{};if(i.length>0){let e=Array.from(r.keys()),t=``,n=e=>{if(e&&e!==t){t=e;for(let t of i){let n=t.id===e;t.link.classList.toggle(`is-active`,n),n&&t.link.offsetParent!==null&&t.link.scrollIntoView({block:`nearest`})}}},o=()=>{let t=document.documentElement;if(window.innerHeight+window.scrollY>=t.scrollHeight-24)return e[e.length-1];let n=e[0];for(let t of e){let e=r.get(t);if(e){if(e.getBoundingClientRect().top<=120)n=t;else break}}return n};a=()=>{n(o())},n(o())}let o=document.querySelector(`[data-toc-mobile-root]`),s=document.getElementById(`mobile-toc-panel`),c=o?.querySelector(`[data-toc-mobile-toggle]`),l=o?.querySelector(`[data-toc-mobile-close]`),u=e=>{if(!s||!c)return;let t=typeof e==`boolean`?e:s.classList.contains(`hidden`),n=!t&&s.contains(document.activeElement);s.classList.toggle(`hidden`,!t),c.setAttribute(`aria-expanded`,t?`true`:`false`),n&&c.focus({preventScroll:!0})};c?.addEventListener(`click`,()=>u()),l?.addEventListener(`click`,()=>u(!1));for(let e of i)e.link.addEventListener(`click`,()=>{u(!1)});document.addEventListener(`click`,e=>{o&&s&&!s.classList.contains(`hidden`)&&!o.contains(e.target)&&u(!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&s&&!s.classList.contains(`hidden`)&&u(!1)});let d=document.querySelector(`[data-reading-bar]`),f=document.querySelector(`[data-reading-pct]`);if(d&&f&&e||i.length>0){let t=!1,n=()=>{if(t=!1,a(),d&&f&&e){let t=e.getBoundingClientRect(),n=0;if(t.bottom<=window.innerHeight-24)n=100;else{let e=Math.max(1,t.height-window.innerHeight*.45),r=Math.max(0,window.innerHeight*.35-t.top);n=Math.min(100,Math.max(0,Math.round(r/e*100)))}d.style.width=`${n}%`,f.textContent=`${n}%`}},r=()=>{t||(t=!0,requestAnimationFrame(n))};window.addEventListener(`scroll`,r,{passive:!0}),window.addEventListener(`resize`,r,{passive:!0}),n()}})();</script></div></aside></div><dialog id="prose-lightbox" class="m-auto max-h-[94dvh] max-w-[min(92vw,76rem)] overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-2 text-[var(--text-main)] shadow-2xl backdrop:bg-[#070b14]/80 backdrop:backdrop-blur-sm sm:p-3" aria-label="图片放大预览" data-pagefind-ignore><div class="relative flex flex-col items-center"><button id="prose-lightbox-close" type="button" aria-label="关闭图片预览（ESC）" class="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-sm font-semibold text-white transition-colors hover:bg-black/80">✕</button><img id="prose-lightbox-img" alt="" class="max-h-[82dvh] max-w-full rounded-xl object-contain"><p id="prose-lightbox-caption" class="mt-2 hidden px-3 pb-1 text-center text-xs leading-relaxed text-[var(--text-muted)]"></p></div></dialog><script>
+    (function () {
+      var prose = document.querySelector('.butterfly-prose');
+      var dialog = document.getElementById('prose-lightbox');
+      var imgEl = document.getElementById('prose-lightbox-img');
+      var captionEl = document.getElementById('prose-lightbox-caption');
+      var closeBtn = document.getElementById('prose-lightbox-close');
+      if (!prose || !(dialog instanceof HTMLDialogElement) || !(imgEl instanceof HTMLImageElement)) return;
+
+      var lastFocused = null;
+      var syncScrollLock = function () {
+        document.body.style.overflow = document.querySelector('dialog[open], .gf-player.is-expanded')
+          ? 'hidden'
+          : '';
+      };
+
+      var closeLightbox = function () {
+        if (dialog.open) dialog.close();
+        syncScrollLock();
+        imgEl.removeAttribute('src');
+        imgEl.alt = '';
+        if (captionEl) {
+          captionEl.textContent = '';
+          captionEl.classList.add('hidden');
+        }
+        if (lastFocused instanceof HTMLElement) {
+          lastFocused.focus();
+          lastFocused = null;
+        }
+      };
+
+      prose.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!(target instanceof HTMLImageElement)) return;
+        if (target.closest('a')) return;
+        var src = target.currentSrc || target.getAttribute('src') || '';
+        if (!src) return;
+        lastFocused = document.activeElement;
+        imgEl.src = src;
+        imgEl.alt = target.alt || '';
+        if (captionEl) {
+          if (target.alt) {
+            captionEl.textContent = target.alt;
+            captionEl.classList.remove('hidden');
+          } else {
+            captionEl.textContent = '';
+            captionEl.classList.add('hidden');
+          }
+        }
+        dialog.showModal();
+        syncScrollLock();
+      });
+
+      if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closeLightbox();
+      });
+      dialog.addEventListener('cancel', function (event) {
+        event.preventDefault();
+        closeLightbox();
+      });
+    })();
+  </script></main></div></div><div class="fixed bottom-5 right-4 z-40 lg:hidden" data-toc-mobile-root data-pagefind-ignore data-astro-cid-7k3pnqyz><div id="mobile-toc-panel" class="mb-2.5 hidden w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)]/95 p-4 shadow-2xl backdrop-blur-xl" role="dialog" aria-label="文章目录" data-astro-cid-7k3pnqyz><div class="mb-2.5 flex items-center justify-between border-b border-[var(--border-color)] pb-2.5" data-astro-cid-7k3pnqyz><span class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]" data-astro-cid-7k3pnqyz>文章目录</span><button type="button" data-toc-mobile-close class="rounded-md px-2 py-0.5 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]" data-astro-cid-7k3pnqyz>✕</button></div><ul class="max-h-[48vh] space-y-0.5 overflow-y-auto overscroll-contain border-l border-[var(--border-color)]" data-astro-cid-7k3pnqyz><li data-astro-cid-7k3pnqyz><a data-toc-link href="#关于邮件系统的选择问题和采坑" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>关于邮件系统的选择问题和采坑</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#为valine评论开启邮件推送" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>为Valine评论开启邮件推送</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#leancloud欠费" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>leancloud欠费</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#自定义邮件服务器地址" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>自定义邮件服务器地址</a></li><li data-astro-cid-7k3pnqyz><a data-toc-link href="#关于leancloud存储服务数据已归档问题" class="toc-link -ml-px block border-l-2 border-transparent py-1.5 text-[13px] leading-snug text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] pl-3" data-astro-cid-7k3pnqyz>关于LeanCloud存储服务数据已归档问题</a></li></ul></div><button type="button" data-toc-mobile-toggle aria-expanded="false" aria-controls="mobile-toc-panel" class="ml-auto flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)]/95 px-4 py-2.5 text-xs font-semibold text-[var(--text-main)] shadow-lg backdrop-blur-md transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]" data-astro-cid-7k3pnqyz><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" data-astro-cid-7k3pnqyz><path d="M4 6h16M4 12h11M4 18h7" data-astro-cid-7k3pnqyz></path></svg><span data-astro-cid-7k3pnqyz>目录</span></button></div></div></div><!-- 4 栏企业级页脚：全宽结构网格 + 全站统计 / 栏目 / 标签聚合 / 开放协议 --><footer class="border-t border-[var(--border-color)] bg-[var(--footer-bg)]" data-pagefind-ignore><div class="mx-auto max-w-[90rem] px-5 py-14 sm:px-8 lg:px-12 sm:py-16"><div class="grid grid-cols-1 gap-10 border-b border-[var(--border-color)] pb-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0"><!-- 品牌 + 全站统计 --><div class="lg:pr-10"><a href="/" class="group inline-block"><span class="block text-xl font-bold leading-tight tracking-tight text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[22px]">唐瑞平</span></a><div class="mt-2.5 h-0.5 w-10 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] opacity-80" aria-hidden="true"></div><p class="mt-3.5 max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">瑞平笔记 自强不息 厚德载物</p><div class="mt-6 grid grid-cols-3 divide-x divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] shadow-2xs"><div class="px-2 py-3.5 text-center"><span class="block font-mono text-xl font-semibold text-[var(--text-main)]">30</span><span class="mt-1 block text-xs text-[var(--text-muted)]">文章</span></div><div class="px-2 py-3.5 text-center"><span class="block font-mono text-xl font-semibold text-[var(--text-main)]">15</span><span class="mt-1 block text-xs text-[var(--text-muted)]">标签</span></div><div class="px-2 py-3.5 text-center"><span class="block font-mono text-xl font-semibold text-[var(--text-main)]">2</span><span class="mt-1 block text-xs text-[var(--text-muted)]">分类</span></div></div></div><!-- 栏目导航 --><div class="lg:border-l lg:border-[var(--border-color)] lg:px-10"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">EXPLORE / 浏览</p><ul class="mt-5 space-y-3 text-[15px] text-[var(--text-muted)]"><li><a href="/" class="transition-colors hover:text-[var(--accent-text)]">首页</a></li><li><a href="/post/" class="transition-colors hover:text-[var(--accent-text)]">文章归档</a></li><li><a href="/categories/" class="transition-colors hover:text-[var(--accent-text)]">分类索引</a></li><li><a href="/tags/" class="transition-colors hover:text-[var(--accent-text)]">标签索引</a></li><li><a href="/about/" class="transition-colors hover:text-[var(--accent-text)]">关于本站</a></li></ul></div><!-- 标签聚合索引 --><div class="lg:border-l lg:border-[var(--border-color)] lg:px-10"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">TOPICS / 标签</p><div class="mt-5 flex flex-wrap gap-2"><a href="/tags/%E7%BD%91%E7%AB%99/" title="网站 · 23 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">网站<span class="ml-1 font-mono text-xs opacity-60">23</span></a><a href="/tags/HEXO/" title="HEXO · 13 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">HEXO<span class="ml-1 font-mono text-xs opacity-60">13</span></a><a href="/tags/CDN/" title="CDN · 5 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">CDN<span class="ml-1 font-mono text-xs opacity-60">5</span></a><a href="/tags/%E4%BA%91%E8%AE%A1%E7%AE%97/" title="云计算 · 4 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">云计算<span class="ml-1 font-mono text-xs opacity-60">4</span></a><a href="/tags/%E5%A4%87%E6%A1%88/" title="备案 · 3 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">备案<span class="ml-1 font-mono text-xs opacity-60">3</span></a><a href="/tags/%E5%AE%89%E5%85%A8/" title="安全 · 3 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">安全<span class="ml-1 font-mono text-xs opacity-60">3</span></a><a href="/tags/Astro/" title="Astro · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">Astro<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/Email/" title="Email · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">Email<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/PE/" title="PE · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">PE<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/SEO/" title="SEO · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">SEO<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/U%E7%9B%98%E5%90%AF%E5%8A%A8/" title="U盘启动 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">U盘启动<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/%E5%9F%9F%E5%90%8D/" title="域名 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">域名<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/%E5%AD%98%E5%82%A8/" title="存储 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">存储<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/%E8%BF%90%E7%BB%B4/" title="运维 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">运维<span class="ml-1 font-mono text-xs opacity-60">1</span></a></div><a href="/tags/" class="mt-5 inline-block text-sm font-medium text-[var(--accent-text)] hover:underline">查看全部标签 →</a></div><!-- 生活入口 + 订阅发现 --><div class="lg:border-l lg:border-[var(--border-color)] lg:px-10"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">ELSEWHERE / 生活</p><ul class="mt-5 space-y-3 text-[15px] text-[var(--text-muted)]"><li><a href="/gallery/" class="transition-colors hover:text-[var(--accent-text)]">相册</a></li><li><a href="/music/" class="transition-colors hover:text-[var(--accent-text)]">音乐</a></li><li><a href="/about/" class="transition-colors hover:text-[var(--accent-text)]">关于作者</a></li></ul><p class="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">SUBSCRIBE / 订阅与协议</p><ul class="mt-4 space-y-2.5 text-[15px] text-[var(--text-muted)]"><li><a href="/rss.xml" class="transition-colors hover:text-[var(--accent-text)]">RSS Feed</a></li><li><a href="/sitemap-index.xml" class="transition-colors hover:text-[var(--accent-text)]">Sitemap</a></li><li><a href="/llms.txt" class="transition-colors hover:text-[var(--accent-text)]">llms.txt</a></li><li><a href="/llms-full.txt" class="transition-colors hover:text-[var(--accent-text)]">llms-full.txt</a></li></ul></div></div><div class="flex flex-col items-center justify-between gap-3 pt-7 text-sm text-[var(--text-muted)] sm:flex-row"><p>© <span id="copyright-year" data-start-year="2019">2019-2026</span> 唐瑞平 · 由 Cloudflare 提供加速</p><p class="font-mono text-xs text-[var(--text-subtle)]">Astro · Tailwind CSS · Static First</p></div></div></footer><!-- 原生 JS 交互：主题切换（原子无闪烁） + 移动端菜单 + 代码块一键复制 --><script>
+      (function () {
+        var themeButton = document.getElementById('theme-toggle');
+        if (themeButton) {
+          themeButton.addEventListener('click', function () {
+            var root = document.documentElement;
+            var next = root.classList.contains('dark') ? 'light' : 'dark';
+            root.classList.add('theme-switching');
+            root.classList.toggle('dark', next === 'dark');
+            root.dataset.theme = next;
+            var nextAtmo = next === 'dark' ? 'night' : 'dusk';
+            root.dataset.atmosphere = nextAtmo;
+            void root.offsetHeight;
+            requestAnimationFrame(function () {
+              root.classList.remove('theme-switching');
+            });
+            try {
+              localStorage.setItem('theme', next);
+              localStorage.setItem('blog-atmosphere', nextAtmo);
+            } catch (e) {
+              /* 存储不可用时仍允许本次会话内切换 */
+            }
+            if (typeof window.__syncAtmosphereUI === 'function') {
+              window.__syncAtmosphereUI();
+            }
+          });
+        }
+
+        var menuButton = document.getElementById('menu-toggle');
+        var mobileMenu = document.getElementById('mobile-menu');
+        if (menuButton && mobileMenu) {
+          var closeMobileMenu = function (restoreFocus) {
+            if (mobileMenu.classList.contains('hidden')) return;
+            var hadFocusInside = Boolean(restoreFocus) && mobileMenu.contains(document.activeElement);
+            mobileMenu.classList.add('hidden');
+            menuButton.setAttribute('aria-expanded', 'false');
+            if (hadFocusInside) menuButton.focus({ preventScroll: true });
+          };
+          menuButton.addEventListener('click', function () {
+            var isHidden = mobileMenu.classList.toggle('hidden');
+            menuButton.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+          });
+          mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+              closeMobileMenu(false);
+            });
+          });
+          document.addEventListener('click', function (event) {
+            if (mobileMenu.classList.contains('hidden')) return;
+            var target = event.target instanceof Node ? event.target : null;
+            if (target && !mobileMenu.contains(target) && !menuButton.contains(target)) {
+              closeMobileMenu(false);
+            }
+          });
+          document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+              closeMobileMenu(true);
+            } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+              closeMobileMenu(false);
+            }
+          });
+        }
+
+        var cy = document.getElementById('copyright-year');
+        if (cy) {
+          var startYear = Number(cy.getAttribute('data-start-year') || 0);
+          var nowYear = new Date().getFullYear();
+          if (startYear && startYear < nowYear) {
+            cy.textContent = startYear + '-' + nowYear;
+          }
+        }
+
+        // 事件委托：代码块一键复制（同时兼容文章独立页与悬浮阅读弹窗）
+        document.addEventListener('click', function (event) {
+          var target = event.target instanceof Element ? event.target.closest('[data-copy-code]') : null;
+          if (!(target instanceof HTMLButtonElement)) return;
+          var frame = target.closest('.code-frame');
+          var codeEl = frame ? frame.querySelector('pre code') : null;
+          var raw = codeEl ? (codeEl.textContent || '') : '';
+          if (!raw) return;
+
+          var finish = function (ok) {
+            var label = target.querySelector('[data-copy-label]');
+            target.classList.toggle('is-copied', Boolean(ok));
+            if (label) label.textContent = ok ? '已复制 ✓' : '复制失败';
+            window.clearTimeout(Number(target.dataset.copyTimer || 0));
+            var timer = window.setTimeout(function () {
+              target.classList.remove('is-copied');
+              if (label) label.textContent = '复制代码';
+            }, 1600);
+            target.dataset.copyTimer = String(timer);
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(raw).then(function () {
+              finish(true);
+            }).catch(function () {
+              finish(fallbackCopy(raw, target));
+            });
+          } else {
+            finish(fallbackCopy(raw, target));
+          }
+
+          function fallbackCopy(text, hostEl) {
+            var mountRoot =
+              (hostEl && typeof hostEl.closest === 'function' && hostEl.closest('dialog[open]')) ||
+              document.querySelector('dialog[open]') ||
+              document.body;
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.readOnly = true;
+            area.style.position = 'fixed';
+            area.style.top = '0';
+            area.style.left = '0';
+            area.style.opacity = '0';
+            area.style.pointerEvents = 'none';
+            mountRoot.appendChild(area);
+            area.select();
+            var copied = false;
+            try {
+              copied = document.execCommand('copy');
+            } catch (e) {
+              copied = false;
+            }
+            area.remove();
+            return copied;
+          }
+        });
+      })();
+    </script></body></html>

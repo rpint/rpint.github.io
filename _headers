@@ -1,0 +1,39 @@
+# Cloudflare Pages / Workers 静态资源响应头（GitHub Pages 托管不解析本文件，须在 Cloudflare Transform/Cache Rules 对齐配置）
+# 安全基线与缓存策略
+#
+# 备忘（防止以后忘记）：
+# 1. HSTS 当前与 Cloudflare 控制台保持一致（1 个月，暂不勾选包含子域 / 预加载）。
+# 2. CSP 已放行：本站资源、Pagefind WASM、所有 https 图片/音视频/接口、Turnstile 与 Cloudflare 统计脚本。
+# 3. 未来若嵌 B 站/YouTube/网易云 iframe、外链字体/CSS 或新第三方 JS 失效：按 F12 看 Console 红色 CSP 提示补域名，或直接在 Cloudflare 删除 CSP 行。
+
+/*
+  Strict-Transport-Security: max-age=2592000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' data:; connect-src 'self' https:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/pagefind/pagefind.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pagefind/pagefind-entry.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+# llms.txt 系列与文章级纯 Markdown 端点统一返回 UTF-8 Markdown
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/llms-full.txt
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/post/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate

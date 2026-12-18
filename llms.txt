@@ -1,0 +1,48 @@
+# 唐瑞平
+
+> 瑞平笔记 自强不息 厚德载物
+
+- 站点地址：https://www.tangruiping.com/
+- 关于本站：https://www.tangruiping.com/about/
+- 文章归档：https://www.tangruiping.com/post/
+- RSS 订阅：https://www.tangruiping.com/rss.xml
+- 全量 Markdown：https://www.tangruiping.com/llms-full.txt
+- 文章总数：30 篇
+
+## 分类目录
+
+- 技术：28 篇文章
+- 杂谈：2 篇文章
+
+## 全部文章
+
+- [本站更新重构大改版布局和设计](https://www.tangruiping.com/post/major-overhaul-of-web-layout-and-design.md): 记录博客从 Hexo 全面重构迁移至 Astro 7 群岛架构与 Tailwind CSS v4 的过程，以及借助 LLM + CLI 修图剪辑、Cloudflare Workers D1 留言系统和 AI 生…（2026/12/17）
+- [本站长久未更新后积累的一些问题和故障](https://www.tangruiping.com/post/some-problems-fault.md): 记录博客长期未更新后集中暴露的故障与处理方案，包括 LeanCloud 国际版停服导致 Valine 评论失效、Cloudflare CDN 与网易对象存储配置问题以及 Coding 持续集成停用后的 GitH…（2022/10/05）
+- [网站更新动力不足](https://www.tangruiping.com/post/website-update-insufficient-power.md): 复盘建站两年多来文章更新频率下降的原因：从最初频繁折腾 Hexo 自动化部署到进入稳定运行期，分析熟练度与工具稳定度对持续写作动力的影响。（2021/10/22）
+- [申请SSL证书一直无法通过DNS验证的问题](https://www.tangruiping.com/post/ssl-certificate-dns.md): 排查腾讯云申请免费亚洲诚信 DV SSL 证书时长时间卡在 DNS 待验证状态的原因，并对比 RSA 与 ECC 加密算法差异及多平台 CNAME 冲突处理记录。（2021/07/22）
+- [北乔U盘启动系统维护工具](https://www.tangruiping.com/post/beiqiao-uboot-system.md): 介绍北乔 U 盘启动系统维护工具的设计思路与分区结构，回顾光盘装机到 U 盘 PE/DOS 启动维护的演进，说明三分区对 UEFI 主板与传统 BIOS 的兼容原理。（2021/04/30）
+- [记中国移动旗下和彩云及139邮箱文件损坏一事](https://www.tangruiping.com/post/139yun-email.md): 记录中国移动 139 邮箱早期历史邮件损坏无法读取与和彩云网盘使用体验，对比常见邮箱服务商稳定性，并探讨基于压缩包修复恢复数据的边界。（2020/11/02）
+- [Coding Pages 与腾讯云静态网站合并后变相为收费](https://www.tangruiping.com/post/coding-pages-website.md): 分析 Coding Pages 与腾讯云静态网站托管合并后免费静态站点转为计费的变动背景，梳理当年托管站点规模、替代产品选择与 Coding DevOps 后续下线时间线。（2020/09/27）
+- [为Hexo博客Valine评论启用邮件通知提醒](https://www.tangruiping.com/post/hexo-valine-admin.md): 总结为 Hexo 博客 Valine 评论开启邮件通知提醒时的实际踩坑经验：邮箱 SMTP 选择、LeanCloud 欠费原因、自定义邮件服务及存储归档恢复方法。（2020/09/09）
+- [申请阿里云Teambition网盘和对网盘产品运营策略的思考](https://www.tangruiping.com/post/aliyun-drive-teambition.md): 记录申请阿里云 Teambition 网盘内测与激活码获取经历，结合邮件反馈机制剖析新网盘产品的用户筛选与内测运营策略。（2020/09/05）
+- [启用Service Worker为Hexo博客再次加速](https://www.tangruiping.com/post/service-worker-hexo.md): 讲解如何为 Hexo 静态博客接入 Service Worker 作为浏览器与服务器之间的缓存中间件，提升二次访问加载速度及主流浏览器下的实测验证方式。（2020/08/30）
+- [在Hexo的Markdown中大括号出现渲染问题](https://www.tangruiping.com/post/hexo-markdown-rendering-problem.md): 记录升级 Hexo 5.0 后 Markdown 正文中出现双大括号语法导致渲染报错的排查过程，对比回退旧版本与升级至 5.1.1 后的修复结果。（2020/08/27）
+- [jsdelivr 出现 Failed to fetch version info for 原因分析](https://www.tangruiping.com/post/jsdelivr-failed-to-fetch-version-info-for.md): 分析使用 jsDelivr CDN 时出现 Failed to fetch version info for 报错的原因，解读 jsDelivr 图床合规政策与大型开源静态文件加速的稳定替代建议。（2020/08/25）
+- [宝塔面板漏洞事件和未来运维架构](https://www.tangruiping.com/post/bt-bug-next-devops.md): 从宝塔面板 7.4.2 数据库未授权访问漏洞事件切入，分析传统可视化服务器运维面板的安全风险，并展望向 Serverless 与托管静态架构演进的运维方向。（2020/08/24）
+- [个人博客SEO流量及搜索引擎问题现状](https://www.tangruiping.com/post/blog-seo-page-view-search-engine.md): 剖析个人技术博客在流量衰减、微信闭环生态与百度/搜索引擎收录环境下的现实困境，思考独立站点的内容定位与长期搜索呈现方式。（2020/08/22）
+- [Hexo Hugo Vuepress Gatsby静态网站生成器的选择](https://www.tangruiping.com/post/hexo-hugo-vuepress-gatsby.md): 横向对比 Hexo、Hugo、VuePress、Gatsby 等主流静态网站生成器的构建性能、生态定位与适用场景，结合自动化部署给出个人博客选型建议。（2020/08/08）
+- [Hexo博客Valine评论系统IP邮箱泄露问题和解决方法](https://www.tangruiping.com/post/valine-ip-email-privacy.md): 揭露静态博客早期流行的 Valine 评论系统通过 LeanCloud 公开读取评论者邮箱与 IP 地址的隐私安全隐患，并给出在 LeanCloud 控制台收紧权限的修复步骤。（2020/08/04）
+- [Serverless云函数计算搭建Typecho和Wordpress网站](https://www.tangruiping.com/post/serverless-wordpress-typecho.md): 实践基于阿里云 Serverless 函数计算快速部署 Typecho 与 WordPress 动态博客网站，记录 .env、index.php、template.yml 配置细节与资源清理注意事项。（2020/08/01）
+- [Github Coding Ci/CD自动部署Hexo，多CDN线路为网站加速思想](https://www.tangruiping.com/post/github-coding-ci-cd-hexo-cdn.md): 梳理未备案域名下静态博客的多线加速架构思想：前端库 CDN 选型、Coding 与 GitHub 双平台 CI/CD 自动部署，以及多线路分流解析与证书续期权衡。（2020/07/31）
+- [Coding持续集成自动部署Hexo博客](https://www.tangruiping.com/post/coding-ci-hexo.md): 详细介绍使用 Coding 持续集成（Coding CI）自动化构建并部署 Hexo 静态博客的完整步骤，涵盖账号创建、仓库上传、CI 脚本方案与地区 SSH 异常处理经验。（2020/07/30）
+- [语雀文章用Serverless自动部署到Hexo博客](https://www.tangruiping.com/post/yque-serverless-github-actions-hexo.md): 打通「语雀写作 Webhook → 云函数 Serverless 转发 → GitHub Actions 自动构建 → GitHub Pages 发布」的在线化 Hexo 写作流水线全流程配置。（2020/07/29）
+- [Github Actions自动部署Hexo博客](https://www.tangruiping.com/post/github-actions-hexo.md): 手把手配置 GitHub Actions 自动化构建与部署 Hexo 博客到 GitHub Pages，详解 hexo 必要插件、_config.yml、SSH 公私钥生成与 GitHub Secrets 权限…（2020/07/28）
+- [Vercel Zeit now自动部署Github为hexo博客加速](https://www.tangruiping.com/post/zeit-github-pages-hexo-sync.md): 对比 Vercel（原 Zeit Now）、GitHub Pages、Cloudflare 与 Netlify 的国内访问速度，演示如何使用 Vercel 自动拉取 GitHub 仓库加速 Hexo 博客及自定…（2020/07/27）
+- [Coding持续集成自动同步到GitHub](https://www.tangruiping.com/post/coding-sync-github.md): 记录 Coding DevOps 服务调整后利用 Coding 持续集成自动将代码与博客仓库镜像同步至 GitHub 的配置方案与免费额度计算说明。（2020/07/26）
+- [CloudFlare CDN GitHub Pages](https://www.tangruiping.com/post/cloudflare-cdn-github-pages.md): 详解 GitHub Pages 接入 Cloudflare CDN 加速与 HTTPS SSL 配置方法，并对比腾讯云 CDN 与国内分运营商 DNS 解析策略对国内访问延迟的优化效果。（2020/07/25）
+- [hexo主题更新和valine评论系统问题](https://www.tangruiping.com/post/update-on-the-hexo-theme.md): 总结使用 Hexo 静态网站生成器、升级主题样式以及排查 Valine 等第三方静态评论系统配置失效（如 serverURLs 未绑定）的常见解决思路。（2020/05/29）
+- [实名制及网站邮箱账户问题](https://www.tangruiping.com/post/real-name-system-and-website-email-account-problems.md): 回顾互联网手机号实名认证实施以来，在网易、百度、腾讯等早期邮箱与云账号迁移、实名绑定与历史数据归属上遇到的账户管理混乱问题。（2019/12/10）
+- [个人网站ICP备案常见问题](https://www.tangruiping.com/post/personal-website-icp-beian-faq.md): 系统梳理个人网站在中国大陆云主机上线前后的 ICP 备案与公安备案常见问题，涵盖接入商核验流程、备案期间闭站要求及各地区公安备案实操细节。（2019/11/28）
+- [说说百度云计算](https://www.tangruiping.com/post/talk-about-baidu-cloud-computing.md): 分享百度云计算备案与客服体验，客观对比百度云与阿里云产品定位、国内小带宽高单价的家庭宽带成本背景以及百度网盘与云存储差异。（2019/11/13）
+- [云计算的开端和分类](https://www.tangruiping.com/post/the-beginning-and-classification-of-cloud-computing.md): 科普中国云计算（阿里云十年）起步历程与核心服务分类，用通俗比喻解析 IaaS、PaaS、SaaS 与公有云、私有云、混合云的区别。（2019/11/09）
+- [关于本站和域名相关事宜](https://www.tangruiping.com/post/about-this-site-and-domain-related-matters.md): 讲述本站域名更换与多年续费缘由、弃用 WordPress 等动态程序而选择静态博客托管在 GitHub Pages 与备用平台上的建站初衷。（2019/10/29）

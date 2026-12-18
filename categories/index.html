@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><!-- 避免本地预览时外链图床被 Referer 防盗链拦截 --><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.5.1"><meta name="description" content="按技术专栏与杂谈分类浏览瑞平笔记全部公开文章与系统工程总结。"><meta name="keywords" content="技术专栏,文章分类,云计算,运维笔记"><meta name="robots" content="noindex, follow"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://www.tangruiping.com/categories/"><meta property="og:type" content="website"><meta property="og:site_name" content="唐瑞平"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="专栏分类 - 唐瑞平"><meta property="og:description" content="按技术专栏与杂谈分类浏览瑞平笔记全部公开文章与系统工程总结。"><meta property="og:url" content="https://www.tangruiping.com/categories/"><meta property="og:image" content="https://static-1252739229.file.myqcloud.com/trpic/major-overhaul-of-web-layout-and-design.webp"><meta property="og:image:alt" content="专栏分类 - 唐瑞平"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="专栏分类 - 唐瑞平"><meta name="twitter:description" content="按技术专栏与杂谈分类浏览瑞平笔记全部公开文章与系统工程总结。"><meta name="twitter:image" content="https://static-1252739229.file.myqcloud.com/trpic/major-overhaul-of-web-layout-and-design.webp"><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml"><link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt"><title>专栏分类 - 唐瑞平</title><!-- 页面级结构化数据、Markdown 发现标签等注入点 --><!--
+      主题初始化必须放在首屏渲染前执行，否则会先闪一下浅色。
+      优先级：localStorage 手动选择 > 系统 prefers-color-scheme。
+    --><script>
+      (function () {
+        var saved = null;
+        var savedAtmo = null;
+        try {
+          saved = localStorage.getItem('theme');
+          savedAtmo = localStorage.getItem('blog-atmosphere');
+        } catch (e) {
+          /* 隐私模式等场景下 localStorage 不可用，按系统偏好渲染 */
+        }
+        var validAtmos = { predawn: 1, sunrise: 1, day: 1, dusk: 1, sunset: 1, night: 1 };
+        var darkAtmos = { predawn: 1, sunset: 1, night: 1 };
+        var atmo = savedAtmo && validAtmos[savedAtmo] ? savedAtmo : null;
+        var theme = atmo
+          ? (darkAtmos[atmo] ? 'dark' : 'light')
+          : (saved === 'dark' || saved === 'light'
+              ? saved
+              : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        if (!atmo) atmo = theme === 'dark' ? 'night' : 'dusk';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.atmosphere = atmo;
+      })();
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.CiQ9IXwA.css"></head><body class="min-h-screen bg-[var(--page-bg)] text-[var(--text-main)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-main)]"><!-- 顶部吸顶玻璃导航：含首页、归档、分类、标签、相册、音乐、关于 --><nav class="sticky top-0 z-50 border-b border-[var(--border-color)] bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="主导航" data-pagefind-ignore><div class="mx-auto flex h-[4.25rem] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12"><div class="flex items-center gap-7 lg:gap-10"><a href="/" class="group flex shrink-0 items-center" aria-label="唐瑞平 首页"><span class="text-[18px] font-bold leading-none tracking-tight text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[19px]">唐瑞平</span></a><div class="hidden items-center gap-6 text-[15px] font-medium md:flex lg:gap-7"><a href="/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">首页</a><a href="/post/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">归档</a><a href="/categories/" aria-current="page" class="relative py-1 transition-colors font-semibold text-[var(--accent-text)] after:absolute after:inset-x-0 after:-bottom-[1.2rem] after:h-0.5 after:rounded-full after:bg-[var(--accent)]">分类</a><a href="/tags/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">标签</a><a href="/gallery/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">相册</a><a href="/music/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">音乐</a><a href="/about/" class="relative py-1 transition-colors text-[var(--text-muted)] hover:text-[var(--text-main)]">关于</a></div></div><div class="flex items-center gap-2.5"><div id="site-search" data-pagefind-ignore data-astro-cid-ac66eqjo><button id="search-open" type="button" aria-label="站内搜索" title="站内搜索（Ctrl/⌘ + K）" class="inline-flex h-9 items-center gap-2.5 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-3.5 text-[13px] font-medium text-[var(--text-main)] shadow-xs transition-colors hover:border-[var(--accent)]/50" data-astro-cid-ac66eqjo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" data-astro-cid-ac66eqjo><circle cx="11" cy="11" r="7" data-astro-cid-ac66eqjo></circle><path d="m20 20-3.5-3.5" data-astro-cid-ac66eqjo></path></svg><span class="hidden sm:inline" data-astro-cid-ac66eqjo>搜索文章</span><kbd class="hidden rounded border border-[var(--border-color)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-muted)] md:inline" data-astro-cid-ac66eqjo>⌘K</kbd></button><dialog id="search-dialog" class="search-dialog m-auto max-h-[82dvh] w-[min(48rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-0 text-[var(--text-main)] shadow-2xl backdrop:bg-[#070b14]/55 backdrop:backdrop-blur-sm sm:max-h-[75vh]" aria-label="站内搜索" data-astro-cid-ac66eqjo><div class="flex max-h-[82dvh] flex-col sm:max-h-[75vh]" data-astro-cid-ac66eqjo><div class="flex shrink-0 items-center justify-between border-b border-[var(--border-color)] px-5 py-3.5" data-astro-cid-ac66eqjo><span class="text-[15px] font-semibold" data-astro-cid-ac66eqjo>站内搜索</span><button id="search-close" type="button" class="rounded-full px-3 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--tag-bg)] hover:text-[var(--accent-text)]" data-astro-cid-ac66eqjo>关闭 (ESC)</button></div><div class="shrink-0 space-y-2.5 border-b border-[var(--border-color)] px-5 py-3.5" data-astro-cid-ac66eqjo><div class="relative flex items-center" data-astro-cid-ac66eqjo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" data-astro-cid-ac66eqjo><circle cx="11" cy="11" r="7" data-astro-cid-ac66eqjo></circle><path d="m20 20-3.5-3.5" data-astro-cid-ac66eqjo></path></svg><input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="搜索文章标题、正文（至少输入 2 个字）…" aria-label="搜索文章标题或正文" class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--tag-bg)] py-2.5 pl-10 pr-16 text-[15px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]" data-astro-cid-ac66eqjo><button id="search-clear" type="button" class="hidden absolute right-2.5 rounded-lg px-2 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--card-bg)] hover:text-[var(--accent-text)]" data-astro-cid-ac66eqjo>清除</button></div><p id="search-status" role="status" aria-live="polite" class="text-xs leading-relaxed text-[var(--text-muted)]" data-astro-cid-ac66eqjo>请输入至少 2 个字符的关键词开始搜索（支持空格分隔多个词）。</p></div><div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5" data-astro-cid-ac66eqjo><div id="search" class="space-y-4" data-astro-cid-ac66eqjo><ul id="search-results" class="space-y-3" data-astro-cid-ac66eqjo></ul><button id="search-more" type="button" class="hidden w-full rounded-xl border border-[var(--border-color)] bg-[var(--surface-subtle)] py-2.5 text-center text-xs font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--accent)]" data-astro-cid-ac66eqjo>加载更多结果</button></div></div></div></dialog></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.BU56ybwX.js"></script><!-- 深浅色切换：图标随 .dark 类切换，无需任何库 --><button id="theme-toggle" type="button" aria-label="切换深浅色模式" title="切换深浅色模式" class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text-muted)] shadow-xs transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--text-main)]"><svg class="theme-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="theme-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button><!-- 企业级主 CTA 按钮 --><a href="/post/" class="hidden h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] sm:inline-flex"><span>浏览归档</span><span aria-hidden="true" class="text-sm leading-none">›</span></a><!-- 移动端折叠菜单 --><button id="menu-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mobile-menu" class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text-muted)] md:hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" class="h-4 w-4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div></div><div id="mobile-menu" class="hidden border-t border-[var(--border-color)] bg-[var(--page-bg)] px-4 py-3 md:hidden"><div class="flex flex-col gap-1 text-sm text-[var(--text-muted)]"><a href="/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">首页</a><a href="/post/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">归档</a><a href="/categories/" aria-current="page" class="rounded-lg px-3 py-2 font-medium transition-colors bg-[var(--accent-soft)] text-[var(--accent-text)]">分类</a><a href="/tags/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">标签</a><a href="/gallery/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">相册</a><a href="/music/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">音乐</a><a href="/about/" class="rounded-lg px-3 py-2 font-medium transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-main)]">关于</a></div></div></nav><div class="atmo-shell relative overflow-x-clip" data-atmo-shell><div class="atmo-backdrop pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true"><!-- 1. 全区天幕底色（随 data-atmosphere 丝滑切换 6 种天色光影） --><div class="atmo-sky absolute inset-0"></div><!-- 2. 精密工程坐标微网格（向边缘自然淡出） --><div class="atmo-grid absolute inset-0"></div><!-- 3. 可插拔矢量视觉层（默认展示流体丝带，支持相册/音乐等页面按需覆写） --><div class="pointer-events-none absolute inset-x-0 top-0 overflow-hidden select-none h-[44rem] sm:h-[48rem] opacity-95" aria-hidden="true"><!-- 柔光氛围底晕 --><div class="atmo-core-glow absolute -right-24 -top-24 h-[520px] w-[780px] rounded-full blur-3xl sm:-right-10 sm:w-[960px]"></div><!-- 多折面弯曲丝带矢量层（跟随 6 种天色变量动态换色） --><svg class="stripe-ribbon-layer-b absolute inset-y-0 right-0 h-full w-[140%] max-w-none translate-x-[26%] sm:w-[115%] sm:translate-x-[10%] lg:w-[94%] lg:translate-x-0" viewBox="0 0 1440 760" fill="none" preserveAspectRatio="xMaxYMin slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="srb-full-band-1" x1="560" y1="-40" x2="1340" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.18"></stop><stop offset="32%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.52"></stop><stop offset="66%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.68"></stop><stop offset="100%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.76"></stop></linearGradient><linearGradient id="srb-full-band-2" x1="680" y1="-60" x2="1360" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.38"></stop><stop offset="36%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.68"></stop><stop offset="72%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.80"></stop><stop offset="100%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.84"></stop></linearGradient><linearGradient id="srb-full-band-3" x1="800" y1="-60" x2="1380" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.70"></stop><stop offset="38%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.92"></stop><stop offset="74%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.86"></stop><stop offset="100%" stop-color="var(--atmo-ray-outer)" stop-opacity="0.78"></stop></linearGradient><linearGradient id="srb-full-band-4" x1="940" y1="-80" x2="1440" y2="720" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--atmo-node-inner)" stop-opacity="0.78"></stop><stop offset="45%" stop-color="var(--atmo-ray-inner)" stop-opacity="0.88"></stop><stop offset="100%" stop-color="var(--atmo-ray-mid)" stop-opacity="0.85"></stop></linearGradient><linearGradient id="srb-full-highlight" x1="760" y1="0" x2="1280" y2="740" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"></stop><stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.30"></stop><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"></stop></linearGradient><!-- 标准 SVG 1.1 双遮罩：左侧羽化 + 底部渐隐融入页身 --><linearGradient id="srb-full-left-fade" x1="380" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="white" stop-opacity="0"></stop><stop offset="38%" stop-color="white" stop-opacity="0.46"></stop><stop offset="74%" stop-color="white" stop-opacity="0.94"></stop><stop offset="100%" stop-color="white" stop-opacity="1"></stop></linearGradient><mask id="srb-full-left-mask"><rect x="0" y="0" width="1440" height="760" fill="url(#srb-full-left-fade)"></rect></mask><linearGradient id="srb-full-bottom-fade" x1="0" y1="420" x2="0" y2="760" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="white" stop-opacity="1"></stop><stop offset="65%" stop-color="white" stop-opacity="0.45"></stop><stop offset="100%" stop-color="white" stop-opacity="0"></stop></linearGradient><mask id="srb-full-bottom-mask"><rect x="0" y="0" width="1440" height="760" fill="url(#srb-full-bottom-fade)"></rect></mask><filter id="srb-full-soft-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="28"></feGaussianBlur></filter><filter id="srb-full-feather-blur" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="12"></feGaussianBlur></filter></defs><g mask="url(#srb-full-left-mask)"><g mask="url(#srb-full-bottom-mask)"><!-- 底层柔和漫射光带 --><path d="M520 -80 C 660 80, 610 340, 820 510 C 960 620, 1080 680, 1210 760 L 1540 760 L 1540 -80 Z" fill="url(#srb-full-band-1)" filter="url(#srb-full-soft-blur)" opacity="0.82"></path><!-- 第一层：外翼羽化宽带 --><path d="M575 -70 C 700 95, 675 335, 895 515 C 1030 625, 1130 695, 1235 760 L 1520 760 C 1410 605, 1300 455, 1175 290 C 1045 120, 965 10, 900 -70 Z" fill="url(#srb-full-band-1)" filter="url(#srb-full-feather-blur)" opacity="0.82"></path><!-- 第二层：中景弯曲折叠丝带 --><path d="M685 -70 C 790 85, 815 305, 1005 485 C 1120 595, 1195 680, 1275 760 L 1500 760 C 1390 585, 1300 425, 1195 265 C 1090 105, 1015 10, 960 -70 Z" fill="url(#srb-full-band-2)" filter="url(#srb-full-feather-blur)" opacity="0.85"></path><!-- 第三层：主脊线折叠弧面 --><path d="M805 -70 C 895 75, 920 270, 1080 445 C 1175 550, 1245 650, 1315 760 L 1455 760 C 1380 590, 1305 425, 1205 260 C 1110 105, 1055 0, 1010 -70 Z" fill="url(#srb-full-band-3)" opacity="0.92"></path><!-- 第四层：右上边缘高饱和收束 --><path d="M950 -70 C 1020 85, 1065 255, 1190 425 C 1275 540, 1345 645, 1410 760 L 1540 760 L 1540 -70 Z" fill="url(#srb-full-band-4)" opacity="0.86"></path><!-- 细锐丝绸高光弧线 --><path d="M805 -70 C 895 75, 920 270, 1080 445 C 1175 550, 1245 650, 1315 760" stroke="url(#srb-full-highlight)" stroke-width="2" fill="none"></path><path d="M1010 -70 C 1055 0, 1110 105, 1205 260 C 1305 425, 1380 590, 1455 760" stroke="url(#srb-full-highlight)" stroke-width="1.5" opacity="0.65" fill="none"></path></g></g></svg><!-- 移动端窄屏保护渐变遮罩：保障左侧标题文字清晰锐利 --><div class="absolute inset-0 bg-gradient-to-r from-[var(--atmo-bottom-tint)] from-15% via-[var(--atmo-bottom-tint)]/82 via-55% to-transparent md:hidden"></div></div><!-- 4. 外部自定义页头大图层（若 bannerImage 为空或加载失败则自动隐身） --><!-- 5. 底层边缘柔光收束，保证与下方页脚无缝衔接 --><div class="atmo-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-28"></div></div><div class="relative"><header class="relative z-30 bg-transparent" data-banner-header data-pagefind-ignore><div class="relative mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12"><!-- 顶部面包屑与快捷操作子栏 --><div class="atmo-hdr-rails atmo-hdr-divider flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 lg:px-12"><div class="atmo-hdr-muted flex min-w-0 flex-wrap items-center gap-2 text-[13px] sm:text-sm"><nav aria-label="面包屑导航" class="flex min-w-0 flex-wrap items-center gap-2"><a href="/" class="transition-colors hover:opacity-100">首页</a><span class="opacity-45" aria-hidden="true">/</span><span class="atmo-hdr-title max-w-[18rem] truncate font-medium sm:max-w-lg">分类</span></nav></div><div class="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-2.5"><a href="/tags/" class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px] atmo-hdr-pill border backdrop-blur-md transition-[border-color] duration-150"><span>标签聚合</span></a><a href="/post/" class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-[13px] bg-[var(--accent)] text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.5)] transition-colors hover:bg-[var(--accent-hover)]"><span>浏览归档</span><span aria-hidden="true">›</span></a></div></div><!-- 通栏主标题展示区 + 右上角天色视界切换控制 --><div class="atmo-hdr-rails atmo-hdr-divider px-4 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20"><div class="flex items-start justify-between gap-6"><div class="min-w-0 flex-1"><p class="atmo-hdr-kicker font-mono text-xs font-semibold uppercase tracking-[0.22em]">CATEGORIES / 分类索引</p><h1 class="atmo-hdr-title mt-3.5 max-w-4xl text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.85rem] lg:leading-[1.16]">全部分类专栏</h1><p class="atmo-hdr-muted mt-4 max-w-3xl text-[15px] leading-relaxed sm:text-base lg:text-[17px]">共整理 2 个技术专栏，汇总 30 篇已发布笔记。</p></div><div class="shrink-0 pt-1"><div class="relative z-40 inline-block" data-atmo-control data-pagefind-ignore><button type="button" data-atmo-trigger aria-haspopup="menu" aria-expanded="false" title="切换页面天色与科技星芒背景" class="atmo-trigger-btn inline-flex items-center gap-1.5 rounded-full border backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] h-8 px-3 text-xs font-medium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><span data-atmo-current-label class="whitespace-nowrap">黄昏</span><svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5 opacity-60 transition-transform duration-150" data-atmo-chevron aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"></path></svg></button><div data-atmo-menu role="menu" aria-label="选择天色与科技背景氛围" hidden class="atmo-menu-panel absolute right-0 z-50 mt-2 w-48 origin-top-right rounded-2xl border p-1.5 shadow-2xl"><div class="mb-1 flex items-center justify-between px-2.5 py-1"><span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] opacity-65">ATMOSPHERE</span><span class="text-[10px] opacity-55">天色视界</span></div><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="predawn" data-atmo-label="破晓前" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--predawn h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">破晓前</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">冷雾靛青</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="sunrise" data-atmo-label="日出" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--sunrise h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">日出</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">晨曦暖金</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="day" data-atmo-label="日间" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--day h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">日间</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">晴空光谱</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="dusk" data-atmo-label="黄昏" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--dusk h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">黄昏</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">琥珀星芒</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="sunset" data-atmo-label="日落" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--sunset h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">日落</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">暮紫余晖</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button><button type="button" role="menuitemradio" aria-checked="false" data-atmo-option="night" data-atmo-label="夜间" class="atmo-menu-item flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs"><span class="flex items-center gap-2"><span class="atmo-swatch atmo-swatch--night h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true"></span><span class="font-medium">夜间</span></span><span class="flex items-center gap-1.5"><span class="text-[10px] opacity-60">深空星轨</span><svg viewBox="0 0 16 16" fill="currentColor" data-atmo-check class="hidden h-3 w-3 shrink-0 text-[var(--accent-text)]" aria-hidden="true"><path d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z"></path></svg></span></button></div></div><script>
+  (() => {
+    const VALID = new Set(['predawn', 'sunrise', 'day', 'dusk', 'sunset', 'night']);
+    const DARK_ATMOS = new Set(['predawn', 'sunset', 'night']);
+    const LABELS = {
+      predawn: '破晓前',
+      sunrise: '日出',
+      day: '日间',
+      dusk: '黄昏',
+      sunset: '日落',
+      night: '夜间',
+    };
+
+    const syncUI = () => {
+      const current = VALID.has(document.documentElement.dataset.atmosphere || '')
+        ? document.documentElement.dataset.atmosphere
+        : 'dusk';
+
+      document.querySelectorAll('[data-atmo-current-label]').forEach((el) => {
+        el.textContent = LABELS[current] || '黄昏';
+      });
+      document.querySelectorAll('[data-atmo-option]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-atmo-option') === current;
+        btn.setAttribute('aria-checked', String(isActive));
+        btn.classList.toggle('is-active', isActive);
+        const check = btn.querySelector('[data-atmo-check]');
+        if (check) check.classList.toggle('hidden', !isActive);
+      });
+    };
+
+    window.__syncAtmosphereUI = syncUI;
+
+    const closeAllMenus = (restoreFocus = false) => {
+      document.querySelectorAll('[data-atmo-control]').forEach((root) => {
+        const trigger = root.querySelector('[data-atmo-trigger]');
+        const menu = root.querySelector('[data-atmo-menu]');
+        const chevron = root.querySelector('[data-atmo-chevron]');
+        const wasOpen = trigger?.getAttribute('aria-expanded') === 'true';
+        const hadFocusInside =
+          restoreFocus && wasOpen && menu instanceof HTMLElement && menu.contains(document.activeElement);
+        trigger?.setAttribute('aria-expanded', 'false');
+        chevron?.classList.remove('rotate-180');
+        if (menu instanceof HTMLElement) menu.hidden = true;
+        if (hadFocusInside && trigger instanceof HTMLElement) {
+          trigger.focus({ preventScroll: true });
+        }
+      });
+    };
+
+    const applyAtmosphere = (mode) => {
+      if (!VALID.has(mode)) return;
+      const root = document.documentElement;
+      const nextTheme = DARK_ATMOS.has(mode) ? 'dark' : 'light';
+      root.classList.add('theme-switching');
+      root.classList.toggle('dark', nextTheme === 'dark');
+      root.dataset.theme = nextTheme;
+      root.dataset.atmosphere = mode;
+      void root.offsetHeight;
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+      try {
+        localStorage.setItem('blog-atmosphere', mode);
+        localStorage.setItem('theme', nextTheme);
+      } catch {}
+      syncUI();
+    };
+
+    const alignMenu = (trigger, menu) => {
+      if (!(trigger instanceof HTMLElement) || !(menu instanceof HTMLElement)) return;
+      const rect = trigger.getBoundingClientRect();
+      const menuWidth = 192;
+      const margin = 12;
+      const fitsRight = rect.right - menuWidth >= margin;
+      const fitsLeft = rect.left + menuWidth <= window.innerWidth - margin;
+      const useLeft = !fitsRight && (fitsLeft || rect.left < window.innerWidth / 2);
+      menu.classList.toggle('right-0', !useLeft);
+      menu.classList.toggle('origin-top-right', !useLeft);
+      menu.classList.toggle('left-0', useLeft);
+      menu.classList.toggle('origin-top-left', useLeft);
+    };
+
+    // 直接在每个控件按钮上绑定监听，避免外部容器事件委派冲突并彻底保证鼠标/触控/键盘零延迟响应
+    document.querySelectorAll('[data-atmo-control]').forEach((root) => {
+      if (root.getAttribute('data-atmo-bound') === '1') return;
+      root.setAttribute('data-atmo-bound', '1');
+
+      const trigger = root.querySelector('[data-atmo-trigger]');
+      const menu = root.querySelector('[data-atmo-menu]');
+      const chevron = root.querySelector('[data-atmo-chevron]');
+      const options = Array.from(root.querySelectorAll('[data-atmo-option]')).filter(
+        (node) => node instanceof HTMLElement,
+      );
+
+      trigger?.addEventListener('click', () => {
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        closeAllMenus();
+        if (!isOpen && menu instanceof HTMLElement) {
+          alignMenu(trigger, menu);
+          trigger.setAttribute('aria-expanded', 'true');
+          chevron?.classList.add('rotate-180');
+          menu.hidden = false;
+          const activeOption =
+            options.find((btn) => btn.getAttribute('aria-checked') === 'true') || options[0];
+          activeOption?.focus({ preventScroll: true });
+        }
+      });
+
+      menu?.addEventListener('keydown', (event) => {
+        if (!options.length) return;
+        const currentIndex = options.indexOf(document.activeElement);
+        let nextIndex = -1;
+        if (event.key === 'ArrowDown') {
+          nextIndex = currentIndex >= 0 ? (currentIndex + 1) % options.length : 0;
+        } else if (event.key === 'ArrowUp') {
+          nextIndex = currentIndex >= 0 ? (currentIndex - 1 + options.length) % options.length : options.length - 1;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = options.length - 1;
+        }
+        if (nextIndex >= 0) {
+          event.preventDefault();
+          options[nextIndex]?.focus({ preventScroll: true });
+        }
+      });
+
+      options.forEach((optionBtn) => {
+        optionBtn.addEventListener('click', () => {
+          const mode = optionBtn.getAttribute('data-atmo-option');
+          if (mode) applyAtmosphere(mode);
+          closeAllMenus();
+          if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+        });
+      });
+    });
+
+    if (!window.__atmoGlobalDocBound) {
+      window.__atmoGlobalDocBound = true;
+      document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target || !target.closest('[data-atmo-control]')) {
+          closeAllMenus();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeAllMenus(true);
+      });
+    }
+
+    syncUI();
+  })();
+</script></div></div></div></div></header><div class="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12"><div class="stripe-rails px-4 py-8 sm:px-8 sm:py-12 lg:px-12"><main class="min-w-0 scroll-mt-20" id="main-content"><section class="stripe-pastel-frame rounded-2xl border border-[var(--border-color)] p-4 sm:p-6"><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><a href="/categories/%E6%8A%80%E6%9C%AF/" class="group flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-7 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/45 hover:shadow-md"><div><span class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">COLUMN</span><span class="mt-1.5 block text-xl font-bold text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">技术</span></div><span class="rounded-full bg-[var(--surface-subtle)] px-4 py-1.5 font-mono text-sm font-semibold text-[var(--text-main)]">28 篇 ›</span></a><a href="/categories/%E6%9D%82%E8%B0%88/" class="group flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-7 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/45 hover:shadow-md"><div><span class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">COLUMN</span><span class="mt-1.5 block text-xl font-bold text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)]">杂谈</span></div><span class="rounded-full bg-[var(--surface-subtle)] px-4 py-1.5 font-mono text-sm font-semibold text-[var(--text-main)]">2 篇 ›</span></a></div></section></main></div></div></div></div><!-- 4 栏企业级页脚：全宽结构网格 + 全站统计 / 栏目 / 标签聚合 / 开放协议 --><footer class="border-t border-[var(--border-color)] bg-[var(--footer-bg)]" data-pagefind-ignore><div class="mx-auto max-w-[90rem] px-5 py-14 sm:px-8 lg:px-12 sm:py-16"><div class="grid grid-cols-1 gap-10 border-b border-[var(--border-color)] pb-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0"><!-- 品牌 + 全站统计 --><div class="lg:pr-10"><a href="/" class="group inline-block"><span class="block text-xl font-bold leading-tight tracking-tight text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-text)] sm:text-[22px]">唐瑞平</span></a><div class="mt-2.5 h-0.5 w-10 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] opacity-80" aria-hidden="true"></div><p class="mt-3.5 max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">瑞平笔记 自强不息 厚德载物</p><div class="mt-6 grid grid-cols-3 divide-x divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] shadow-2xs"><div class="px-2 py-3.5 text-center"><span class="block font-mono text-xl font-semibold text-[var(--text-main)]">30</span><span class="mt-1 block text-xs text-[var(--text-muted)]">文章</span></div><div class="px-2 py-3.5 text-center"><span class="block font-mono text-xl font-semibold text-[var(--text-main)]">15</span><span class="mt-1 block text-xs text-[var(--text-muted)]">标签</span></div><div class="px-2 py-3.5 text-center"><span class="block font-mono text-xl font-semibold text-[var(--text-main)]">2</span><span class="mt-1 block text-xs text-[var(--text-muted)]">分类</span></div></div></div><!-- 栏目导航 --><div class="lg:border-l lg:border-[var(--border-color)] lg:px-10"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">EXPLORE / 浏览</p><ul class="mt-5 space-y-3 text-[15px] text-[var(--text-muted)]"><li><a href="/" class="transition-colors hover:text-[var(--accent-text)]">首页</a></li><li><a href="/post/" class="transition-colors hover:text-[var(--accent-text)]">文章归档</a></li><li><a href="/categories/" class="transition-colors hover:text-[var(--accent-text)]">分类索引</a></li><li><a href="/tags/" class="transition-colors hover:text-[var(--accent-text)]">标签索引</a></li><li><a href="/about/" class="transition-colors hover:text-[var(--accent-text)]">关于本站</a></li></ul></div><!-- 标签聚合索引 --><div class="lg:border-l lg:border-[var(--border-color)] lg:px-10"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">TOPICS / 标签</p><div class="mt-5 flex flex-wrap gap-2"><a href="/tags/%E7%BD%91%E7%AB%99/" title="网站 · 23 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">网站<span class="ml-1 font-mono text-xs opacity-60">23</span></a><a href="/tags/HEXO/" title="HEXO · 13 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">HEXO<span class="ml-1 font-mono text-xs opacity-60">13</span></a><a href="/tags/CDN/" title="CDN · 5 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">CDN<span class="ml-1 font-mono text-xs opacity-60">5</span></a><a href="/tags/%E4%BA%91%E8%AE%A1%E7%AE%97/" title="云计算 · 4 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">云计算<span class="ml-1 font-mono text-xs opacity-60">4</span></a><a href="/tags/%E5%A4%87%E6%A1%88/" title="备案 · 3 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">备案<span class="ml-1 font-mono text-xs opacity-60">3</span></a><a href="/tags/%E5%AE%89%E5%85%A8/" title="安全 · 3 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">安全<span class="ml-1 font-mono text-xs opacity-60">3</span></a><a href="/tags/Astro/" title="Astro · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">Astro<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/Email/" title="Email · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">Email<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/PE/" title="PE · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">PE<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/SEO/" title="SEO · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">SEO<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/U%E7%9B%98%E5%90%AF%E5%8A%A8/" title="U盘启动 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">U盘启动<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/%E5%9F%9F%E5%90%8D/" title="域名 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">域名<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/%E5%AD%98%E5%82%A8/" title="存储 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">存储<span class="ml-1 font-mono text-xs opacity-60">1</span></a><a href="/tags/%E8%BF%90%E7%BB%B4/" title="运维 · 1 篇文章" class="rounded-md border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-1 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent-text)]">运维<span class="ml-1 font-mono text-xs opacity-60">1</span></a></div><a href="/tags/" class="mt-5 inline-block text-sm font-medium text-[var(--accent-text)] hover:underline">查看全部标签 →</a></div><!-- 生活入口 + 订阅发现 --><div class="lg:border-l lg:border-[var(--border-color)] lg:px-10"><p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">ELSEWHERE / 生活</p><ul class="mt-5 space-y-3 text-[15px] text-[var(--text-muted)]"><li><a href="/gallery/" class="transition-colors hover:text-[var(--accent-text)]">相册</a></li><li><a href="/music/" class="transition-colors hover:text-[var(--accent-text)]">音乐</a></li><li><a href="/about/" class="transition-colors hover:text-[var(--accent-text)]">关于作者</a></li></ul><p class="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--text-subtle)]">SUBSCRIBE / 订阅与协议</p><ul class="mt-4 space-y-2.5 text-[15px] text-[var(--text-muted)]"><li><a href="/rss.xml" class="transition-colors hover:text-[var(--accent-text)]">RSS Feed</a></li><li><a href="/sitemap-index.xml" class="transition-colors hover:text-[var(--accent-text)]">Sitemap</a></li><li><a href="/llms.txt" class="transition-colors hover:text-[var(--accent-text)]">llms.txt</a></li><li><a href="/llms-full.txt" class="transition-colors hover:text-[var(--accent-text)]">llms-full.txt</a></li></ul></div></div><div class="flex flex-col items-center justify-between gap-3 pt-7 text-sm text-[var(--text-muted)] sm:flex-row"><p>© <span id="copyright-year" data-start-year="2019">2019-2026</span> 唐瑞平 · 由 Cloudflare 提供加速</p><p class="font-mono text-xs text-[var(--text-subtle)]">Astro · Tailwind CSS · Static First</p></div></div></footer><!-- 原生 JS 交互：主题切换（原子无闪烁） + 移动端菜单 + 代码块一键复制 --><script>
+      (function () {
+        var themeButton = document.getElementById('theme-toggle');
+        if (themeButton) {
+          themeButton.addEventListener('click', function () {
+            var root = document.documentElement;
+            var next = root.classList.contains('dark') ? 'light' : 'dark';
+            root.classList.add('theme-switching');
+            root.classList.toggle('dark', next === 'dark');
+            root.dataset.theme = next;
+            var nextAtmo = next === 'dark' ? 'night' : 'dusk';
+            root.dataset.atmosphere = nextAtmo;
+            void root.offsetHeight;
+            requestAnimationFrame(function () {
+              root.classList.remove('theme-switching');
+            });
+            try {
+              localStorage.setItem('theme', next);
+              localStorage.setItem('blog-atmosphere', nextAtmo);
+            } catch (e) {
+              /* 存储不可用时仍允许本次会话内切换 */
+            }
+            if (typeof window.__syncAtmosphereUI === 'function') {
+              window.__syncAtmosphereUI();
+            }
+          });
+        }
+
+        var menuButton = document.getElementById('menu-toggle');
+        var mobileMenu = document.getElementById('mobile-menu');
+        if (menuButton && mobileMenu) {
+          var closeMobileMenu = function (restoreFocus) {
+            if (mobileMenu.classList.contains('hidden')) return;
+            var hadFocusInside = Boolean(restoreFocus) && mobileMenu.contains(document.activeElement);
+            mobileMenu.classList.add('hidden');
+            menuButton.setAttribute('aria-expanded', 'false');
+            if (hadFocusInside) menuButton.focus({ preventScroll: true });
+          };
+          menuButton.addEventListener('click', function () {
+            var isHidden = mobileMenu.classList.toggle('hidden');
+            menuButton.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+          });
+          mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+              closeMobileMenu(false);
+            });
+          });
+          document.addEventListener('click', function (event) {
+            if (mobileMenu.classList.contains('hidden')) return;
+            var target = event.target instanceof Node ? event.target : null;
+            if (target && !mobileMenu.contains(target) && !menuButton.contains(target)) {
+              closeMobileMenu(false);
+            }
+          });
+          document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+              closeMobileMenu(true);
+            } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+              closeMobileMenu(false);
+            }
+          });
+        }
+
+        var cy = document.getElementById('copyright-year');
+        if (cy) {
+          var startYear = Number(cy.getAttribute('data-start-year') || 0);
+          var nowYear = new Date().getFullYear();
+          if (startYear && startYear < nowYear) {
+            cy.textContent = startYear + '-' + nowYear;
+          }
+        }
+
+        // 事件委托：代码块一键复制（同时兼容文章独立页与悬浮阅读弹窗）
+        document.addEventListener('click', function (event) {
+          var target = event.target instanceof Element ? event.target.closest('[data-copy-code]') : null;
+          if (!(target instanceof HTMLButtonElement)) return;
+          var frame = target.closest('.code-frame');
+          var codeEl = frame ? frame.querySelector('pre code') : null;
+          var raw = codeEl ? (codeEl.textContent || '') : '';
+          if (!raw) return;
+
+          var finish = function (ok) {
+            var label = target.querySelector('[data-copy-label]');
+            target.classList.toggle('is-copied', Boolean(ok));
+            if (label) label.textContent = ok ? '已复制 ✓' : '复制失败';
+            window.clearTimeout(Number(target.dataset.copyTimer || 0));
+            var timer = window.setTimeout(function () {
+              target.classList.remove('is-copied');
+              if (label) label.textContent = '复制代码';
+            }, 1600);
+            target.dataset.copyTimer = String(timer);
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(raw).then(function () {
+              finish(true);
+            }).catch(function () {
+              finish(fallbackCopy(raw, target));
+            });
+          } else {
+            finish(fallbackCopy(raw, target));
+          }
+
+          function fallbackCopy(text, hostEl) {
+            var mountRoot =
+              (hostEl && typeof hostEl.closest === 'function' && hostEl.closest('dialog[open]')) ||
+              document.querySelector('dialog[open]') ||
+              document.body;
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.readOnly = true;
+            area.style.position = 'fixed';
+            area.style.top = '0';
+            area.style.left = '0';
+            area.style.opacity = '0';
+            area.style.pointerEvents = 'none';
+            mountRoot.appendChild(area);
+            area.select();
+            var copied = false;
+            try {
+              copied = document.execCommand('copy');
+            } catch (e) {
+              copied = false;
+            }
+            area.remove();
+            return copied;
+          }
+        });
+      })();
+    </script></body></html>
